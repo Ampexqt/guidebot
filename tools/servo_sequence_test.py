@@ -11,7 +11,7 @@ import time
 
 ADDRESS = 0x40
 CHANNELS = [(0, 'Left hand'), (1, 'Right hand'), (2, 'Left foot'), (3, 'Right foot')]
-PULSES_US = (1500, 1400, 1500, 1600, 1500)
+PULSES_US = (1500, 700, 2300, 1500)
 
 
 class PCA9685:
@@ -48,7 +48,7 @@ class PCA9685:
 
     def pulse(self, channel, microseconds):
         if channel not in range(4) or microseconds not in PULSES_US:
-            raise ValueError('Only channels 0-3 and the small preset movements are allowed.')
+            raise ValueError('Only channels 0-3 and preset sweep pulses are allowed.')
         ticks = round(microseconds * 4096 * 50 / 1_000_000)
         self.bus.write_i2c_block_data(
             self.address, 0x06 + 4 * channel,

@@ -134,9 +134,22 @@ class RobotTests(unittest.TestCase):
                 patch('tools.tft_touch_calibrate.Hardware') as hardware, \
                 patch.dict(sys.modules, {'PIL': Mock()}):
             sensor.return_value.snapshot.side_effect = OSError('sensor failure')
-            self.assertEqual(main(['--bench-motion']), 1)
+            self.assertEqual(main([]), 1)
             speech.return_value.close.assert_called_once()
             servo.return_value.close.assert_called_once()
+            sensor.return_value.close.assert_called_once()
+            hardware.return_value.__exit__.assert_called_once()
+
+    def test_no_motors_flag_skips_opening_servo_device(self):
+        with patch('guidebot.robot_devices.Speech') as speech, \
+                patch('guidebot.robot_devices.ServoDevice') as servo, \
+                patch('guidebot.robot_devices.RangeSensor') as sensor, \
+                patch('tools.tft_touch_calibrate.Hardware') as hardware, \
+                patch.dict(sys.modules, {'PIL': Mock()}):
+            sensor.return_value.snapshot.side_effect = OSError('sensor failure')
+            self.assertEqual(main(['--no-motors']), 1)
+            speech.return_value.close.assert_called_once()
+            servo.assert_not_called()
             sensor.return_value.close.assert_called_once()
             hardware.return_value.__exit__.assert_called_once()
 
@@ -147,7 +160,7 @@ class RobotTests(unittest.TestCase):
                 patch('tools.tft_touch_calibrate.Hardware') as hardware, \
                 patch.dict(sys.modules, {'PIL': Mock()}):
             hardware.return_value.__enter__.side_effect = OSError('SPI missing')
-            self.assertEqual(main(['--bench-motion']), 1)
+            self.assertEqual(main([]), 1)
             speech.return_value.close.assert_called_once()
             servo.return_value.close.assert_called_once()
             sensor.assert_not_called()
@@ -160,12 +173,12 @@ class DeviceTests(unittest.TestCase):
         motion = BenchMotion(controller, lambda: now[0])
         motion.start(2)
         motion.start(3)  # Cannot overlap.
-        for value in range(6):
+        for value in range(5):
             now[0] = value
             motion.update()
             motion.update()  # No extra step before deadline.
         self.assertEqual([c.args for c in controller.pulse.call_args_list],
-                         [(2, n) for n in (1500, 1400, 1500, 1600, 1500)])
+                         [(2, n) for n in (1500, 700, 2300, 1500)])
         controller.off.assert_called_once_with(2)
         self.assertFalse(motion.active)
         motion.close()

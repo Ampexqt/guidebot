@@ -40,7 +40,7 @@ If running in a repository clone instead, use
 
 The test first disables all 16 PCA9685 outputs and sets approximately 50 Hz using
 the internal oscillator. It then waits for Enter before each channel. Each
-sequence requests 1500, 1400, 1500, 1600, and 1500 microsecond pulses, with one
+sequence requests 1500, 700, 2300, and 1500 microsecond pulses, with one
 second at each value. It disables that channel, pauses two seconds, then waits
 for Enter again. Change `--pause` to a number from 0 to 10 seconds if desired.
 There is no automatic advance past the Enter prompt. Type `q` at a prompt or

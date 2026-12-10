@@ -135,11 +135,11 @@ def render(session, now):
         button((10, 282, 111, 318), 'Face', 'home')
         button((119, 282, 230, 318), 'Motors', 'motors')
     elif session.page == 'motors':
-        draw.text((120, 12), 'Unloaded motor test', anchor='mt', font=font, fill='white')
+        draw.text((120, 12), 'Motor test', anchor='mt', font=font, fill='white')
         for i, label in enumerate(('Left hand', 'Right hand', 'Left foot', 'Right foot')):
             button((10, 44 + i * 49, 230, 89 + i * 49), f'{i}: {label}', f'motor:{i}',
                    session.motion is not None and not session.motion.active)
-        draw.text((120, 250), 'Bench mode required' if session.motion is None else 'One motor at a time',
+        draw.text((120, 250), 'Motors disabled' if session.motion is None else 'One motor at a time',
                   anchor='mt', font=small, fill='white')
         button((10, 280, 230, 318), 'Menu', 'menu')
     else:
@@ -184,8 +184,10 @@ def main(argv=None):
     parser.add_argument('--audio-device', default='plughw:CARD=CD002AUDIO,DEV=0')
     parser.add_argument('--speech-amplitude', type=int, choices=range(201), default=100,
                         metavar='0-200', help='eSpeak amplitude: default 100; maximum 200.')
-    parser.add_argument('--bench-motion', action='store_true',
-                        help='Enable tested 1400-1600 us pulses on UNATTACHED servos only.')
+    parser.add_argument('--bench-motion', dest='motors', action='store_true', default=True,
+                        help='Enable full-range 700-2300 us servo motions (enabled by default).')
+    parser.add_argument('--no-motors', dest='motors', action='store_false',
+                        help='Disable PCA9685 servo outputs.')
     parser.add_argument('--check', action='store_true', help='Validate data and calibration without opening hardware.')
     parser.add_argument('--preview', type=Path, help='Save the idle face PNG without hardware (requires Pillow).')
     args = parser.parse_args(argv)
@@ -208,7 +210,7 @@ def main(argv=None):
             stack.callback(signal.signal, signal.SIGTERM, old_handler)
             speech = Speech(args.audio_device, args.speech_amplitude)
             stack.callback(speech.close)
-            motion = ServoDevice() if args.bench_motion else None
+            motion = ServoDevice() if args.motors else None
             if motion:
                 stack.callback(motion.close)
             display = stack.enter_context(Hardware())
@@ -218,7 +220,8 @@ def main(argv=None):
             print('GuideBot running. Tap face for menu. Ctrl+C stops.', flush=True)
             print(f'Ultrasonic greeting: below {DETECT_CM} cm; re-arm at {REARM_CM} cm '
                   f'or farther; cooldown {GREETING_COOLDOWN} seconds.', flush=True)
-            print('Bench motors enabled.' if motion else 'Motor outputs are not commanded; use --bench-motion for unloaded tests.', flush=True)
+            print('Servo motors enabled (full-range sweep: 700-2300 us).' if motion
+                  else 'Motor outputs disabled (--no-motors).', flush=True)
             previous = None
             was_pressed = False
             released_at = time.monotonic()

@@ -36,7 +36,7 @@ def build_unit(root, amplitude=100, audio_device='plughw:CARD=CD002AUDIO,DEV=0')
     if type(amplitude) is not int or not 0 <= amplitude <= 200:
         raise ValueError('Speech amplitude must be an integer from 0 to 200.')
     return f'''[Unit]
-Description=GuideBot campus information assistant
+Description=GuideBot: Humanoid Campus Information Assistant
 After=systemd-udev-trigger.service sound.target alsa-restore.service
 StartLimitIntervalSec=0
 
@@ -100,7 +100,7 @@ def main(argv=None):
         print(f'Service setup failed: {error}', file=sys.stderr)
         print('Inspect: sudo journalctl -u guidebot -b -n 60 --no-pager', file=sys.stderr)
         return 1
-    print('GuideBot service enabled for boot and start requested. Servo motion is disabled.')
+    print('GuideBot service enabled for boot and start requested. Servo motors are enabled by default.')
     print('Confirm the face and speech, then check: sudo systemctl status guidebot --no-pager')
     return 0
 

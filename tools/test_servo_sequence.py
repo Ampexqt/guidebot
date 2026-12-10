@@ -57,7 +57,8 @@ class ServoSequenceTests(unittest.TestCase):
                                  write=lambda _: None, sleep=delays.append, pause=3)
         self.assertEqual(completed, [0, 1, 2, 3])
         self.assertEqual([ch for ch, _ in bus.pulses], [ch for ch in range(4) for _ in PULSES_US])
-        self.assertEqual(delays, ([1.0] * 5 + [3]) * 3 + [1.0] * 5)
+        steps = len(PULSES_US)
+        self.assertEqual(delays, ([1.0] * steps + [3]) * 3 + [1.0] * steps)
         self.assertEqual(len(prompts), 4)
         self.assertFalse(bus.active)
 

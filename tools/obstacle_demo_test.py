@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Presentation demo: ultrasonic obstacle detection + feet backward reaction + 100% max speaker.
+"""Presentation demo: ultrasonic obstacle detection + steady 2000 us feet reaction + 100% max speaker.
 
 Default hardware mapping on Orange Pi One:
 - Ultrasonic HC-SR04: TRIG physical 29 (PA7), divided ECHO physical 31 (PA8).
-- Feet servos on PCA9685 (I2C bus 0, address 0x40): Channel 0 (left foot) and Channel 1 (right foot).
+- Feet servos on PCA9685 (I2C bus 0, address 0x40): Channel 0 and Channel 1 driven at a steady 2000 us.
 - USB speaker: plughw:CARD=CD002AUDIO,DEV=0 at 100% ALSA mixer volume and eSpeak amplitude 200.
 
 Run on the Orange Pi:
@@ -27,51 +27,51 @@ from tools.ultrasonic_test import TRIG, ECHO, measure
 
 DEFAULT_AUDIO = 'plughw:CARD=CD002AUDIO,DEV=0'
 DEFAULT_MESSAGE = 'There is something blocking the way. Stepping backwards.'
-NEUTRAL_US = 1500
-LEFT_BACKWARD_US = 700
-RIGHT_BACKWARD_US = 2300
+DEFAULT_PULSE_US = 2000
+DEFAULT_HOLD_SECONDS = 2.0
 
 
-def step_backwards(controller, left_channel=0, right_channel=1, steps=2,
-                   step_hold=0.55, center_hold=0.35, sleep=time.sleep, write=print):
-    """Run alternating full-range backward steps on the two feet servos, then disable PWM."""
+def react_feet(controller, left_channel=0, right_channel=1, pulse_us=DEFAULT_PULSE_US,
+               hold_seconds=DEFAULT_HOLD_SECONDS, sequential=False,
+               sleep=time.sleep, write=print):
+    """Drive feet servos (channels 0 and 1) at a steady pulse (default 2000 us), then turn PWM off."""
     if left_channel == right_channel or left_channel not in range(4) or right_channel not in range(4):
         raise ValueError('Feet channels must be two distinct channels from 0 to 3.')
     try:
-        for step in range(1, steps + 1):
-            write(f'  Backward step {step}/{steps}: Foot 0 (ch {left_channel}) -> {LEFT_BACKWARD_US} us')
-            controller.pulse(left_channel, LEFT_BACKWARD_US)
-            sleep(step_hold)
-            controller.pulse(left_channel, NEUTRAL_US)
-            sleep(center_hold)
-            controller.off(left_channel)
-
-            write(f'  Backward step {step}/{steps}: Foot 1 (ch {right_channel}) -> {RIGHT_BACKWARD_US} us')
-            controller.pulse(right_channel, RIGHT_BACKWARD_US)
-            sleep(step_hold)
-            controller.pulse(right_channel, NEUTRAL_US)
-            sleep(center_hold)
-            controller.off(right_channel)
+        if sequential:
+            for ch in (left_channel, right_channel):
+                write(f'  Feet servo ch {ch}: steady {pulse_us} us for {hold_seconds:g}s')
+                controller.pulse(ch, pulse_us)
+                sleep(hold_seconds)
+                controller.off(ch)
+        else:
+            write(f'  Feet servos ch {left_channel} & ch {right_channel}: steady {pulse_us} us for {hold_seconds:g}s')
+            controller.pulse(left_channel, pulse_us)
+            controller.pulse(right_channel, pulse_us)
+            sleep(hold_seconds)
     finally:
         controller.off(left_channel)
         controller.off(right_channel)
 
 
 class ObstacleDemo:
-    """Policy for ultrasonic obstacle detection, spoken warning, and backward feet reaction."""
+    """Policy for ultrasonic obstacle detection, spoken warning, and steady feet servo reaction."""
 
     def __init__(self, controller, speech, *, left_channel=0, right_channel=1,
-                 threshold_cm=35.0, rearm_cm=45.0, cooldown=4.0, steps=2,
+                 pulse_us=DEFAULT_PULSE_US, hold_seconds=DEFAULT_HOLD_SECONDS,
+                 sequential=False, threshold_cm=35.0, rearm_cm=45.0, cooldown=4.0,
                  message=DEFAULT_MESSAGE, continuous=False,
                  sleep=time.sleep, write=print):
         self.controller = controller
         self.speech = speech
         self.left_channel = left_channel
         self.right_channel = right_channel
+        self.pulse_us = pulse_us
+        self.hold_seconds = hold_seconds
+        self.sequential = sequential
         self.threshold_cm = threshold_cm
         self.rearm_cm = max(rearm_cm, threshold_cm)
         self.cooldown = cooldown
-        self.steps = steps
         self.message = message
         self.continuous = continuous
         self.sleep = sleep
@@ -80,7 +80,7 @@ class ObstacleDemo:
         self.last_trigger = -math.inf
 
     def handle_reading(self, now, distance_cm):
-        """Process one distance sample. Returns True if a backward reaction ran."""
+        """Process one distance sample. Returns True if a feet reaction ran."""
         if distance_cm is None:
             return False
         was_blocked = self.blocked
@@ -97,14 +97,17 @@ class ObstacleDemo:
         self.last_trigger = now
         self.write(
             f'BLOCKED at {distance_cm:.1f} cm (< {self.threshold_cm:g} cm) '
-            f'-> Speaking warning & stepping backwards on servos {self.left_channel} and {self.right_channel}!'
+            f'-> Speaking warning & driving servos {self.left_channel} and {self.right_channel} '
+            f'at steady {self.pulse_us} us!'
         )
         self.speech.say(self.message)
-        step_backwards(
+        react_feet(
             self.controller,
             left_channel=self.left_channel,
             right_channel=self.right_channel,
-            steps=self.steps,
+            pulse_us=self.pulse_us,
+            hold_seconds=self.hold_seconds,
+            sequential=self.sequential,
             sleep=self.sleep,
             write=self.write,
         )
@@ -122,14 +125,18 @@ def main(argv=None):
                         help='PCA9685 channel for first foot servo (default: 0).')
     parser.add_argument('--right-foot', type=int, default=1, choices=range(4),
                         help='PCA9685 channel for second foot servo (default: 1).')
+    parser.add_argument('--pulse-us', type=int, default=DEFAULT_PULSE_US,
+                        help=f'Steady pulse width in microseconds (default: {DEFAULT_PULSE_US}).')
+    parser.add_argument('--hold', type=float, default=DEFAULT_HOLD_SECONDS,
+                        help=f'Seconds to hold {DEFAULT_PULSE_US} us per trigger (default: {DEFAULT_HOLD_SECONDS:g}).')
+    parser.add_argument('--sequential', action='store_true',
+                        help='Drive servo 0 then servo 1 one at a time instead of together.')
     parser.add_argument('--threshold', type=float, default=35.0,
                         help='Trigger distance in cm (default: 35).')
     parser.add_argument('--rearm', type=float, default=45.0,
                         help='Clear distance in cm to re-arm trigger (default: 45).')
     parser.add_argument('--cooldown', type=float, default=4.0,
                         help='Minimum seconds between reactions (default: 4).')
-    parser.add_argument('--steps', type=int, default=2,
-                        help='Number of alternating backward steps per trigger (default: 2).')
     parser.add_argument('--interval', type=float, default=0.25,
                         help='Seconds between ultrasonic readings (default: 0.25).')
     parser.add_argument('--audio-device', default=DEFAULT_AUDIO,
@@ -139,17 +146,19 @@ def main(argv=None):
     parser.add_argument('--message', default=DEFAULT_MESSAGE,
                         help='Spoken warning when an obstacle is detected.')
     parser.add_argument('--continuous', action='store_true',
-                        help='Keep repeating backward steps while the obstacle remains in front.')
+                        help='Keep repeating while the obstacle remains in front.')
     parser.add_argument('--no-startup-speech', action='store_true',
                         help='Skip the startup announcement.')
     args = parser.parse_args(argv)
 
     if args.left_foot == args.right_foot:
         parser.error('--left-foot and --right-foot must be different channels.')
+    if not 500 <= args.pulse_us <= 2500:
+        parser.error('--pulse-us must be between 500 and 2500.')
     if not 2 <= args.threshold <= 400 or not 2 <= args.rearm <= 400:
         parser.error('--threshold and --rearm must be between 2 and 400 cm.')
-    if args.steps < 1 or args.cooldown < 0 or args.interval < 0.06:
-        parser.error('--steps must be >= 1, --cooldown >= 0, and --interval >= 0.06 s.')
+    if args.hold <= 0 or args.cooldown < 0 or args.interval < 0.06:
+        parser.error('--hold must be > 0, --cooldown >= 0, and --interval >= 0.06 s.')
 
     old_sigterm = signal.signal(signal.SIGTERM, _stop_signal)
     speech = None
@@ -180,16 +189,18 @@ def main(argv=None):
             speech,
             left_channel=args.left_foot,
             right_channel=args.right_foot,
+            pulse_us=args.pulse_us,
+            hold_seconds=args.hold,
+            sequential=args.sequential,
             threshold_cm=args.threshold,
             rearm_cm=args.rearm,
             cooldown=args.cooldown,
-            steps=args.steps,
             message=args.message,
             continuous=args.continuous,
         )
 
-        print('=== GuideBot Obstacle & Feet Backward Demo ===', flush=True)
-        print(f'Feet servos : Channel {args.left_foot} & Channel {args.right_foot} (full sweep 700-2300 us)', flush=True)
+        print('=== GuideBot Obstacle & Feet Reaction Demo ===', flush=True)
+        print(f'Feet servos : Channel {args.left_foot} & Channel {args.right_foot} (steady {args.pulse_us} us, hold {args.hold:g}s)', flush=True)
         print(f'Ultrasonic  : Trigger < {args.threshold:g} cm | Re-arm >= {max(args.rearm, args.threshold):g} cm', flush=True)
         print(f'Speaker     : {args.audio_device} (ALSA 100% + amplitude {args.speech_amplitude})', flush=True)
         print('Place a hand/box/wall in front of the ultrasonic sensor to test. Ctrl+C stops.\n', flush=True)

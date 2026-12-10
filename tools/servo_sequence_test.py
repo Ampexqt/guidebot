@@ -47,8 +47,8 @@ class PCA9685:
         self.bus.write_byte_data(self.address, 0x00, 0xA0)
 
     def pulse(self, channel, microseconds):
-        if channel not in range(4) or microseconds not in PULSES_US:
-            raise ValueError('Only channels 0-3 and preset sweep pulses are allowed.')
+        if channel not in range(4) or not 500 <= microseconds <= 2500:
+            raise ValueError('Only channels 0-3 and pulses between 500 and 2500 us are allowed.')
         ticks = round(microseconds * 4096 * 50 / 1_000_000)
         self.bus.write_i2c_block_data(
             self.address, 0x06 + 4 * channel,

@@ -7,13 +7,43 @@ import time
 from tools.servo_sequence_test import PCA9685, PULSES_US
 
 
+def maximize_alsa_volume(device):
+    """Best-effort set ALSA playback mixer controls to 100% unmuted."""
+    card = None
+    for part in str(device).split(','):
+        if 'CARD=' in part:
+            card = part.split('CARD=', 1)[1]
+            break
+    if not card:
+        return
+    try:
+        listed = subprocess.run(
+            ['amixer', '-c', card, 'scontrols'],
+            capture_output=True, text=True, timeout=2, check=False,
+        )
+        if listed.returncode != 0:
+            return
+        for line in listed.stdout.splitlines():
+            if "'" not in line:
+                continue
+            control = line.split("'", 2)[1]
+            subprocess.run(
+                ['amixer', '-c', card, 'sset', control, '100%', 'unmute'],
+                capture_output=True, text=True, timeout=2, check=False,
+            )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 class Speech:
-    def __init__(self, device, amplitude=100):
+    def __init__(self, device, amplitude=200, maximize_volume=True):
         if type(amplitude) is not int or not 0 <= amplitude <= 200:
             raise ValueError('Speech amplitude must be an integer from 0 to 200.')
         self.device = device
         self.amplitude = amplitude
         self.children = []
+        if maximize_volume:
+            maximize_alsa_volume(device)
 
     @property
     def active(self):

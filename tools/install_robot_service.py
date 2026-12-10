@@ -32,7 +32,7 @@ def working_directory_value(root):
     return value.replace('%', '%%')
 
 
-def build_unit(root, amplitude=100, audio_device='plughw:CARD=CD002AUDIO,DEV=0'):
+def build_unit(root, amplitude=200, audio_device='plughw:CARD=CD002AUDIO,DEV=0'):
     if type(amplitude) is not int or not 0 <= amplitude <= 200:
         raise ValueError('Speech amplitude must be an integer from 0 to 200.')
     return f'''[Unit]
@@ -87,7 +87,7 @@ def install(root, destination, unit):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--speech-amplitude', type=int, choices=range(201),
-                        default=100, metavar='0-200')
+                        default=200, metavar='0-200')
     parser.add_argument('--audio-device', default='plughw:CARD=CD002AUDIO,DEV=0')
     args = parser.parse_args(argv)
     if sys.platform != 'linux' or not Path('/run/systemd/system').is_dir():

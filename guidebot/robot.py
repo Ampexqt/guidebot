@@ -182,8 +182,8 @@ def main(argv=None):
     parser.add_argument('--database', type=Path, default=DEFAULT_DATABASE)
     parser.add_argument('--calibration', type=Path, default=CALIBRATION)
     parser.add_argument('--audio-device', default='plughw:CARD=CD002AUDIO,DEV=0')
-    parser.add_argument('--speech-amplitude', type=int, choices=range(201), default=100,
-                        metavar='0-200', help='eSpeak amplitude: default 100; maximum 200.')
+    parser.add_argument('--speech-amplitude', type=int, choices=range(201), default=200,
+                        metavar='0-200', help='eSpeak amplitude: 0-200 (default 200 = 100%% max).')
     parser.add_argument('--bench-motion', dest='motors', action='store_true', default=True,
                         help='Enable full-range 700-2300 us servo motions (enabled by default).')
     parser.add_argument('--no-motors', dest='motors', action='store_false',

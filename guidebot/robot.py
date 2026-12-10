@@ -231,6 +231,7 @@ def main(argv=None):
                   f'or farther; cooldown {GREETING_COOLDOWN} seconds.', flush=True)
             print('Servo motors enabled (full-range sweep: 700-2300 us).' if motion
                   else 'Motor outputs disabled (--no-motors).', flush=True)
+            session.say('Guide Bot is ready.')
             previous = None
             was_pressed = False
             released_at = time.monotonic()

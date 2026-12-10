@@ -37,7 +37,7 @@ def build_unit(root, amplitude=200, audio_device='plughw:CARD=CD002AUDIO,DEV=0')
         raise ValueError('Speech amplitude must be an integer from 0 to 200.')
     return f'''[Unit]
 Description=GuideBot: Humanoid Campus Information Assistant
-After=systemd-udev-trigger.service sound.target alsa-restore.service
+After=local-fs.target systemd-udev-trigger.service sound.target alsa-restore.service
 StartLimitIntervalSec=0
 
 [Service]
@@ -46,7 +46,7 @@ User=root
 WorkingDirectory={working_directory_value(root)}
 ExecStart=/usr/bin/python3 -u -m guidebot.robot --speech-amplitude {amplitude} --audio-device {unit_quote(audio_device, command=True)}
 Restart=on-failure
-RestartSec=10
+RestartSec=3
 KillMode=mixed
 TimeoutStopSec=10
 StandardOutput=journal

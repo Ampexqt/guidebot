@@ -41,8 +41,9 @@ class Speech:
             raise ValueError('Speech amplitude must be an integer from 0 to 200.')
         self.device = device
         self.amplitude = amplitude
+        self.maximize_volume = maximize_volume
         self.children = []
-        if maximize_volume:
+        if self.maximize_volume:
             maximize_alsa_volume(device)
 
     @property
@@ -59,6 +60,8 @@ class Speech:
 
     def say(self, text):
         self.close()
+        if self.maximize_volume:
+            maximize_alsa_volume(self.device)
         # No shell: route generated WAV data directly to the named USB device.
         source = subprocess.Popen(['espeak-ng', '-v', 'en-us', '-s', '140',
                                    '-a', str(self.amplitude),

@@ -251,6 +251,16 @@ class DeviceTests(unittest.TestCase):
         source.stdout.close.assert_called_once()
         self.assertFalse(speech.active)
 
+    def test_speech_maximizes_alsa_volume_before_every_utterance(self):
+        source = Mock()
+        player = Mock()
+        with patch('guidebot.robot_devices.maximize_alsa_volume') as maximize, \
+                patch('guidebot.robot_devices.subprocess.Popen', side_effect=[source, player, source, player]):
+            speech = Speech('plughw:CARD=CD002AUDIO,DEV=0')
+            speech.say('First')
+            speech.say('Second')
+        self.assertEqual(maximize.call_count, 3)
+
     def test_playback_failure_is_reported_and_processes_reaped(self):
         speech = Speech('USB')
         speech.children = [Mock(), Mock()]

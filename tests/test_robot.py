@@ -203,15 +203,19 @@ class DeviceTests(unittest.TestCase):
         motion.start_routine()
         self.assertTrue(motion.active)
         self.assertTrue(motion.routine_active)
-        # Advance across 9 steps (full 8-step cycle + wrap to step 0).
+        # Advance across 9 steps (full 8-step 1-at-a-time cycle + wrap to step 0).
         for step in range(9):
-            now[0] = step * 0.35
+            now[0] = step * 0.40
             motion.update()
         self.assertEqual([c.args for c in controller.pulse.call_args_list], [
-            (0, 2000), (3, 2000), (0, 1000), (3, 1000),
-            (1, 2000), (2, 2000), (1, 1000), (2, 1000),
+            (0, 2000), (0, 1000),
+            (3, 2000), (3, 1000),
+            (1, 2000), (1, 1000),
+            (2, 2000), (2, 1000),
             (0, 2000),
         ])
+        # Each limb was disabled before switching to the next limb.
+        self.assertEqual([c.args[0] for c in controller.off.call_args_list], [0, 3, 1, 2])
         motion.stop()
         self.assertFalse(motion.active)
         self.assertFalse(motion.routine_active)

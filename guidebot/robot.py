@@ -248,12 +248,12 @@ def main(argv=None):
                     display.show(frame, box)
                     previous = frame
                 pressed = display.pressed()
-                if pressed and not was_pressed and now - released_at >= .12:
+                if pressed and not was_pressed and now - released_at >= .10:
                     point = project(coefficients, display.raw())
-                    if display.pressed():
-                        action = hit(buttons, point)
-                        if action:
-                            session.action(action)
+                    action = hit(buttons, point)
+                    print(f'Touch: ({point[0]:.0f}, {point[1]:.0f}) -> {action or "none"}', flush=True)
+                    if action:
+                        session.action(action)
                 if was_pressed and not pressed:
                     released_at = now
                 was_pressed = pressed

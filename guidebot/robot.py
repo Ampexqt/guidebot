@@ -69,7 +69,7 @@ class RobotSession:
                   f'(trigger <{DETECT_CM} cm).', flush=True)
             self.say(f'Object detected at {distance:.0f} centimeters. ' + GREETING)
             if self.motion:
-                self.motion.start(0)
+                self.motion.start_feet_routine()
 
     def action(self, action):
         if action == 'menu':

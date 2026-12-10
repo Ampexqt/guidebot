@@ -29,7 +29,7 @@ class RobotTests(unittest.TestCase):
         self.session.tick(20, 60)
         self.session.tick(21, 30)
         self.assertEqual(self.speech.say.call_count, 2)
-        self.motion.start.assert_called_with(0)
+        self.motion.start_feet_routine.assert_called_with()
 
     def test_menu_interrupts_speech_and_destination_is_spoken(self):
         self.session.say('Welcome')
@@ -220,6 +220,24 @@ class DeviceTests(unittest.TestCase):
         self.assertFalse(motion.active)
         self.assertFalse(motion.routine_active)
         self.assertEqual([c.args[0] for c in controller.off.call_args_list][-4:], [0, 1, 2, 3])
+
+    def test_feet_only_routine_moves_only_channels_2_and_3(self):
+        controller = Mock()
+        now = [0.0]
+        motion = BenchMotion(controller, lambda: now[0])
+        motion.start_feet_routine()
+        for step in range(5):
+            now[0] = step * 0.40
+            motion.update()
+        self.assertEqual([c.args for c in controller.pulse.call_args_list], [
+            (2, 2000), (2, 1000),
+            (3, 2000), (3, 1000),
+            (2, 2000),
+        ])
+        # Hands (channels 0 and 1) must never be pulsed during feet-only object reaction.
+        pulsed_channels = {c.args[0] for c in controller.pulse.call_args_list}
+        self.assertEqual(pulsed_channels, {2, 3})
+        motion.stop()
 
     def test_failed_player_launch_terminates_synthesizer(self):
         source = Mock()

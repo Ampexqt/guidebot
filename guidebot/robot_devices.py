@@ -97,14 +97,21 @@ WALK_ROUTINE = (
     (2, 2000),  # Right foot step (opposite limb)
     (2, 1000),  # Right foot return
 )
+FEET_ROUTINE = (
+    (2, 2000),  # Right foot step
+    (2, 1000),  # Right foot return
+    (3, 2000),  # Left foot step
+    (3, 1000),  # Left foot return
+)
 
 
 class BenchMotion:
-    """Nonblocking servo motion: single-channel tests or 1-at-a-time alternating 4-servo routine."""
+    """Nonblocking servo motion: single-channel tests, feet-only reaction (2 & 3), or 4-limb gait."""
     def __init__(self, controller, clock=time.monotonic):
         self.controller, self.clock = controller, clock
         self.channel = None
         self.routine_active = False
+        self._routine = WALK_ROUTINE
         self.index = 0
         self.deadline = 0
         self._active_channel = None
@@ -122,15 +129,25 @@ class BenchMotion:
         self.deadline = self.clock()
 
     def start_routine(self):
-        """Start continuous 4-servo alternating walking + hand gestures (1 servo powered at a time)."""
+        """Start continuous 4-servo alternating walking + hand gestures while speaking directions."""
         if self.active:
             self.stop()
+        self._routine = WALK_ROUTINE
+        self.routine_active = True
+        self.index = 0
+        self.deadline = self.clock()
+
+    def start_feet_routine(self):
+        """Start continuous feet-only reaction (Channels 2 and 3 ONLY; hands 0 and 1 stay off)."""
+        if self.active:
+            self.stop()
+        self._routine = FEET_ROUTINE
         self.routine_active = True
         self.index = 0
         self.deadline = self.clock()
 
     def stop(self):
-        """Immediately stop any single-channel or 4-servo routine and disable channels 0-3."""
+        """Immediately stop any single-channel or routine motion and disable channels 0-3."""
         was_active = self.active
         self.channel = None
         self.routine_active = False
@@ -143,13 +160,13 @@ class BenchMotion:
         if not self.active or self.clock() < self.deadline:
             return
         if self.routine_active:
-            channel, pulse_us = WALK_ROUTINE[self.index]
+            channel, pulse_us = self._routine[self.index]
             # Strictly disable previous limb before energizing next limb to prevent voltage dips.
             if self._active_channel is not None and self._active_channel != channel:
                 self.controller.off(self._active_channel)
             self.controller.pulse(channel, pulse_us)
             self._active_channel = channel
-            self.index = (self.index + 1) % len(WALK_ROUTINE)
+            self.index = (self.index + 1) % len(self._routine)
             self.deadline = self.clock() + WALK_STEP_SECONDS
             return
         if self.index == len(PULSES_US):

@@ -86,17 +86,32 @@ class Speech:
                 child.wait()
 
 
+WALK_STEP_SECONDS = 0.30
+WALK_ROUTINE = (
+    (0, 2000),  # Left hand forward
+    (3, 2000),  # Right foot steps in sync (opposite limb)
+    (0, 1000),  # Left hand return
+    (3, 1000),  # Right foot return
+    (1, 2000),  # Right hand forward
+    (2, 2000),  # Left foot steps in sync (opposite limb)
+    (1, 1000),  # Right hand return
+    (2, 1000),  # Left foot return
+)
+
+
 class BenchMotion:
-    """Nonblocking small pulses; never drive two unloaded servos together."""
+    """Nonblocking servo motion: single-channel tests or 4-servo alternating walk+gesture routine."""
     def __init__(self, controller, clock=time.monotonic):
         self.controller, self.clock = controller, clock
         self.channel = None
+        self.routine_active = False
         self.index = 0
         self.deadline = 0
+        self._routine_channels = set()
 
     @property
     def active(self):
-        return self.channel is not None
+        return self.channel is not None or self.routine_active
 
     def start(self, channel):
         if self.active:
@@ -106,8 +121,44 @@ class BenchMotion:
         self.channel, self.index = channel, 0
         self.deadline = self.clock()
 
+    def start_routine(self):
+        """Start continuous 4-servo alternating walking + hand gestures while speaking."""
+        if self.active:
+            self.stop()
+        self.routine_active = True
+        self.index = 0
+        self.deadline = self.clock()
+
+    def stop(self):
+        """Immediately stop any single-channel or 4-servo routine and disable channels 0-3."""
+        was_active = self.active
+        self.channel = None
+        self.routine_active = False
+        self._routine_channels.clear()
+        if was_active:
+            for ch in range(4):
+                self.controller.off(ch)
+
     def update(self):
         if not self.active or self.clock() < self.deadline:
+            return
+        if self.routine_active:
+            # Release the previous opposite pair before starting the next pair.
+            if self.index == 0 and self._routine_channels:
+                for ch in (1, 2):
+                    if ch in self._routine_channels:
+                        self.controller.off(ch)
+                        self._routine_channels.discard(ch)
+            elif self.index == 4 and self._routine_channels:
+                for ch in (0, 3):
+                    if ch in self._routine_channels:
+                        self.controller.off(ch)
+                        self._routine_channels.discard(ch)
+            channel, pulse_us = WALK_ROUTINE[self.index]
+            self.controller.pulse(channel, pulse_us)
+            self._routine_channels.add(channel)
+            self.index = (self.index + 1) % len(WALK_ROUTINE)
+            self.deadline = self.clock() + WALK_STEP_SECONDS
             return
         if self.index == len(PULSES_US):
             self.controller.off(self.channel)
@@ -119,6 +170,8 @@ class BenchMotion:
 
     def close(self):
         self.channel = None
+        self.routine_active = False
+        self._routine_channels.clear()
         self.controller.off_all()
 
 

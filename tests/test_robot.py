@@ -33,15 +33,27 @@ class RobotTests(unittest.TestCase):
 
     def test_menu_interrupts_speech_and_destination_is_spoken(self):
         self.session.say('Welcome')
+        self.motion.routine_active = True
         self.session.action('menu')
         self.speech.close.assert_called_once()
+        self.motion.stop.assert_called_once()
         self.assertFalse(self.session.talking)
         self.session.action('destination:library')
         self.assertEqual(self.session.page, 'face')
         text = self.speech.say.call_args.args[0]
         self.assertIn('fictional campus directions', text)
         self.assertIn('Library', text)
-        self.motion.start.assert_called_once_with(1)
+        self.motion.start_routine.assert_called_once_with()
+
+    def test_speaking_routine_stops_when_speech_finishes(self):
+        self.speech.active = True
+        self.session.action('destination:library')
+        self.motion.routine_active = True
+        self.session.tick(0.1, None)
+        self.motion.stop.assert_not_called()
+        self.speech.active = False
+        self.session.tick(0.5, None)
+        self.motion.stop.assert_called_once()
 
     def test_detection_speaks_measured_distance_and_logs_trigger(self):
         with patch('builtins.print') as log:
@@ -183,6 +195,27 @@ class DeviceTests(unittest.TestCase):
         self.assertFalse(motion.active)
         motion.close()
         controller.off_all.assert_called_once()
+
+    def test_four_servo_walk_routine_alternates_all_limbs_and_stops_cleanly(self):
+        controller = Mock()
+        now = [0.0]
+        motion = BenchMotion(controller, lambda: now[0])
+        motion.start_routine()
+        self.assertTrue(motion.active)
+        self.assertTrue(motion.routine_active)
+        # Advance across 9 steps (full 8-step cycle + wrap to step 0).
+        for step in range(9):
+            now[0] = step * 0.35
+            motion.update()
+        self.assertEqual([c.args for c in controller.pulse.call_args_list], [
+            (0, 2000), (3, 2000), (0, 1000), (3, 1000),
+            (1, 2000), (2, 2000), (1, 1000), (2, 1000),
+            (0, 2000),
+        ])
+        motion.stop()
+        self.assertFalse(motion.active)
+        self.assertFalse(motion.routine_active)
+        self.assertEqual([c.args[0] for c in controller.off.call_args_list][-4:], [0, 1, 2, 3])
 
     def test_failed_player_launch_terminates_synthesizer(self):
         source = Mock()

@@ -50,8 +50,11 @@ class RobotSession:
         self.talking = True
 
     def tick(self, now, distance, error=None):
+        was_talking = self.talking
         self.talking = self.speech.active
         if self.motion:
+            if was_talking and not self.talking and getattr(self.motion, 'routine_active', False):
+                self.motion.stop()
             self.motion.update()
         self.sensor_error = error
         # Missing readings do not re-arm greetings. A valid far reading does.
@@ -72,13 +75,19 @@ class RobotSession:
         if action == 'menu':
             self.speech.close()
             self.talking = False
+            if self.motion and getattr(self.motion, 'routine_active', False):
+                self.motion.stop()
             self.page = 'menu'
         elif action == 'home':
             self.speech.close()
             self.talking = False
+            if self.motion and getattr(self.motion, 'routine_active', False):
+                self.motion.stop()
             self.page = 'face'
         elif action == 'repeat' and self.last_message and not self.talking:
             self.say(self.last_message)
+            if self.motion:
+                self.motion.start_routine()
         elif action == 'next':
             self.menu_page = (self.menu_page + 1) % math.ceil(len(self.database.destinations) / 4)
         elif action == 'motors':
@@ -91,7 +100,7 @@ class RobotSession:
             self.page = 'face'
             self.say(prefix + destination.name + '. ' + ' '.join(destination.steps))
             if self.motion:
-                self.motion.start(1)
+                self.motion.start_routine()
 
 
 def render(session, now):

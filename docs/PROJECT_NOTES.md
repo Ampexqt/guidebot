@@ -1,4 +1,4 @@
-# GuideBot project notes
+# GuideBot: Humanoid Campus Information Assistant — Project Notes
 
 ## November 6, 2026 — integrated hardware runtime
 

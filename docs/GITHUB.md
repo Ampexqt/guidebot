@@ -1,4 +1,4 @@
-# Publish and transfer GuideBot with GitHub
+# GuideBot: Humanoid Campus Information Assistant — Publish and Transfer with GitHub
 
 No GitHub repository has been created or pushed by the assistant. This guide is for you to execute when you are ready to publish. The local project has a Git repository on `main`, with no commits, staged files, or remote.
 

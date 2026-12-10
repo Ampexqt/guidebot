@@ -1,4 +1,4 @@
-# GuideBot face, voice, and touch interface plan
+# GuideBot: Humanoid Campus Information Assistant — Face, Voice, and Touch Interface Plan
 
 Recorded: October 29, 2026
 
@@ -12,7 +12,7 @@ Expression variations and mounted limb calibration remain future work.
 
 ## Purpose
 
-GuideBot remains a campus information assistant. Visitors choose a destination
+GuideBot remains a humanoid campus information assistant. Visitors choose a destination
 and receive spoken campus information and directions. The revision gives the
 robot a cute animated face and a clear touch interface while retaining the
 existing equipment plan.

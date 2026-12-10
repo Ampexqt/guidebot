@@ -1,4 +1,4 @@
-# Project review and validation results
+# GuideBot: Humanoid Campus Information Assistant — Review and Validation Results
 
 ## October 29, 2026: TFT/touch bench tools and design notes
 

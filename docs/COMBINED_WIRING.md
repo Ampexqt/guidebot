@@ -1,4 +1,4 @@
-# GuideBot combined wiring guide
+# GuideBot: Humanoid Campus Information Assistant — Combined Wiring Guide
 
 Prepared November 4, 2026 (Asia/Manila).
 

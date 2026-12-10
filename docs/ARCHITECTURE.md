@@ -1,4 +1,4 @@
-# GuideBot architecture and later integration
+# GuideBot: Humanoid Campus Information Assistant — Architecture and Integration
 
 November 6 implementation: `guidebot.robot` now provides a separate physical frontend. `RobotSession` handles face/menu/Repeat and arrival policy; `robot_devices` manages asynchronous USB speech, a worker-owned HC-SR04 GPIO request, and timed bench motions. Display/touch and PCA primitives reuse the successful standalone tools. This leaves the legacy simulator controller and its head/arm labels unchanged. See [runtime guide](ROBOT_RUNTIME.md); the Phase 1 description below is historical. Combined hardware execution remains unverified.
 

@@ -1,4 +1,4 @@
-# Integrated Orange Pi hardware program
+# GuideBot: Humanoid Campus Information Assistant — Integrated Orange Pi Hardware Program
 
 This adds a physical frontend alongside the existing Windows simulator. Run it from the repository root; it reuses the tested drivers under `tools/`, so clone the entire repository. It does not need a Linux desktop, internet speech service, or microphone.
 

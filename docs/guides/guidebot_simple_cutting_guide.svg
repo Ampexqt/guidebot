@@ -1,0 +1,462 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3200" width="2400" height="3200" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7FAFD"/>
+      <stop offset="100%" stop-color="#EEF5FA"/>
+    </linearGradient>
+    <filter id="boardShadow" x="-6%" y="-6%" width="114%" height="114%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#1E293B" flood-opacity="0.16"/>
+    </filter>
+    <filter id="cardShadow" x="-8%" y="-8%" width="118%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1E293B" flood-opacity="0.10"/>
+    </filter>
+    <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrBlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1E293B"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="2400" height="3200" fill="url(#bgGrad)"/>
+
+  <!-- ==================== TOP TITLE ==================== -->
+  <text x="1200.0" y="110" text-anchor="middle" font-size="60" font-weight="900" fill="#111827" letter-spacing="0.8">GUIDEBOT — SIMPLE PVC CUTTING &amp; ASSEMBLY GUIDE</text>
+  <text x="1200.0" y="168" text-anchor="middle" font-size="37" font-weight="700" fill="#1F2937">32" × 40" PVC Board  ·  Easy Whole-Number Measurements (Inch + cm)  ·  2.5 Feet (30" / 75 cm) Tall</text>
+  <text x="1200.0" y="216" text-anchor="middle" font-size="27" font-weight="500" fill="#374151">Simple na sukat para madaling sukatin sa ruler (Pulgada at Sentimetro) — Hot Glue / PVC Cement Assembly</text>
+
+  <!-- ==================== TOOLS PILL BOX ==================== -->
+  <rect x="210" y="248" width="1980" height="142" rx="24" fill="#EBF1F6" stroke="#94A3B8" stroke-width="3"/>
+  <text x="1200.0" y="292" text-anchor="middle" font-size="29" font-weight="800" fill="#111827">MGA KAILANGAN (Tools &amp; Electronics):</text>
+  <text x="1200.0" y="332" text-anchor="middle" font-size="25" font-weight="600" fill="#1F2937">Tools: 32" × 40" PVC Board, Cutter / Utility Knife, Metal Ruler, Hot Glue Gun / PVC Cement, Pencil</text>
+  <text x="1200.0" y="370" text-anchor="middle" font-size="23" font-weight="600" fill="#0F4C81">Electronics: Orange Pi One · 2.4" Screen · Ultrasonic · USB Speaker · PCA9685 · 4× Big Servos · Long Wires · Power Bank + Battery</text>
+
+  <!-- ==================== SECTION TITLE ==================== -->
+  <text x="1200.0" y="458" text-anchor="middle" font-size="38" font-weight="900" fill="#111827">32" × 40" PVC BOARD CUTTING LAYOUT (SIMPLE INCH + CM)</text>
+
+  <!-- Outer 32" x 40" Arrows -->
+  <line x1="230" y1="510" x2="1040" y2="510" stroke="#1E293B" stroke-width="4" marker-start="url(#arrBlk)"/>
+  <text x="1200" y="523" text-anchor="middle" font-size="34" font-weight="900" fill="#111827">32" (81 cm)</text>
+  <line x1="1360" y1="510" x2="2170" y2="510" stroke="#1E293B" stroke-width="4" marker-end="url(#arrBlk)"/>
+  <line x1="230" y1="490" x2="230" y2="538" stroke="#1E293B" stroke-width="3"/>
+  <line x1="2170" y1="490" x2="2170" y2="538" stroke="#1E293B" stroke-width="3"/>
+
+  <line x1="158" y1="548" x2="158" y2="1250" stroke="#1E293B" stroke-width="4" marker-start="url(#arrBlk)"/>
+  <text x="158" y="1330" text-anchor="middle" font-size="34" font-weight="900" fill="#111827">40"</text>
+  <text x="158" y="1366" text-anchor="middle" font-size="24" font-weight="800" fill="#475569">(101 cm)</text>
+  <line x1="158" y1="1400" x2="158" y2="2152" stroke="#1E293B" stroke-width="4" marker-end="url(#arrBlk)"/>
+  <line x1="138" y1="548" x2="205" y2="548" stroke="#1E293B" stroke-width="3"/>
+  <line x1="138" y1="2152" x2="205" y2="2152" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Main White 32" x 40" Board -->
+  <polygon points="2170,548 2186,560 2186,2166 2170,2152" fill="#CBD5E1"/>
+  <polygon points="230,2152 246,2166 2186,2166 2170,2152" fill="#94A3B8"/>
+  <rect x="230" y="548" width="1940" height="1604" fill="#FFFFFF" stroke="#64748B" stroke-width="3.5" filter="url(#boardShadow)"/>
+
+
+  <rect x="265" y="582" width="1280" height="365" rx="22" fill="#FEF9C3" stroke="#EAB308" stroke-width="4"/>
+  <path d="M 265 604 Q 265 582 287 582 L 1523 582 Q 1545 582 1545 604 L 1545 646 L 265 646 Z" fill="#F5B82E"/>
+  <text x="905" y="627" text-anchor="middle" font-size="33" font-weight="900" fill="#1F2937">HEAD / ULO (SA TAAS)</text>
+  <text x="905" y="684" text-anchor="middle" font-size="27" font-weight="800" fill="#713F12">6 Identical Squares:  6" × 6"  (15 × 15 cm)  — Pare-pareho lahat!</text>
+
+<rect x="294" y="708" width="192" height="218" fill="#FFFFFF" stroke="#DC2626" stroke-width="4"/>
+<rect x="342" y="726" width="96" height="102" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="3" stroke-dasharray="7,4"/>
+<text x="390.0" y="760" text-anchor="middle" font-size="17" font-weight="800" fill="#DC2626">Screen</text>
+<text x="390.0" y="784" text-anchor="middle" font-size="17" font-weight="800" fill="#DC2626">2" × 3"</text>
+<text x="390.0" y="808" text-anchor="middle" font-size="15" font-weight="700" fill="#DC2626">(5 × 7 cm)</text>
+<text x="390.0" y="858" text-anchor="middle" font-size="22" font-weight="900" fill="#111827">HEAD FRONT</text>
+<text x="390.0" y="886" text-anchor="middle" font-size="21" font-weight="800" fill="#B91C1C">6" × 6"</text>
+<text x="390.0" y="912" text-anchor="middle" font-size="19" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+<rect x="500" y="708" width="192" height="218" fill="#FFFFFF" stroke="#A16207" stroke-width="4"/>
+<text x="596.0" y="776" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">HEAD</text>
+<text x="596.0" y="806" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">BACK</text>
+<text x="596.0" y="852" text-anchor="middle" font-size="24" font-weight="800" fill="#1E293B">6" × 6"</text>
+<text x="596.0" y="884" text-anchor="middle" font-size="20" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+<rect x="706" y="708" width="192" height="218" fill="#FFFFFF" stroke="#A16207" stroke-width="4"/>
+<text x="802.0" y="776" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">HEAD</text>
+<text x="802.0" y="806" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">LEFT</text>
+<text x="802.0" y="852" text-anchor="middle" font-size="24" font-weight="800" fill="#1E293B">6" × 6"</text>
+<text x="802.0" y="884" text-anchor="middle" font-size="20" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+<rect x="912" y="708" width="192" height="218" fill="#FFFFFF" stroke="#A16207" stroke-width="4"/>
+<text x="1008.0" y="776" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">HEAD</text>
+<text x="1008.0" y="806" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">RIGHT</text>
+<text x="1008.0" y="852" text-anchor="middle" font-size="24" font-weight="800" fill="#1E293B">6" × 6"</text>
+<text x="1008.0" y="884" text-anchor="middle" font-size="20" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+<rect x="1118" y="708" width="192" height="218" fill="#FFFFFF" stroke="#A16207" stroke-width="4"/>
+<text x="1214.0" y="776" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">HEAD</text>
+<text x="1214.0" y="806" text-anchor="middle" font-size="23" font-weight="900" fill="#111827">TOP</text>
+<text x="1214.0" y="852" text-anchor="middle" font-size="24" font-weight="800" fill="#1E293B">6" × 6"</text>
+<text x="1214.0" y="884" text-anchor="middle" font-size="20" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+<rect x="1324" y="708" width="192" height="218" fill="#FFFFFF" stroke="#A16207" stroke-width="4"/>
+<rect x="1390" y="728" width="60" height="58" rx="4" fill="#EFF6FF" stroke="#0284C7" stroke-width="3" stroke-dasharray="6,4"/>
+<text x="1420.0" y="762" text-anchor="middle" font-size="15" font-weight="800" fill="#0284C7">Wire Hole</text>
+<text x="1420.0" y="834" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">HEAD BOTTOM</text>
+<text x="1420.0" y="870" text-anchor="middle" font-size="22" font-weight="800" fill="#111827">6" × 6"</text>
+<text x="1420.0" y="900" text-anchor="middle" font-size="19" font-weight="700" fill="#64748B">(15 × 15 cm)</text>
+
+  <rect x="265" y="977" width="1280" height="995" rx="22" fill="#DCEEFB" stroke="#2B7CB8" stroke-width="4"/>
+  <path d="M 265 999 Q 265 977 287 977 L 1523 977 Q 1545 977 1545 999 L 1545 1041 L 265 1041 Z" fill="#2B7CB8"/>
+  <text x="905" y="1022" text-anchor="middle" font-size="33" font-weight="900" fill="#FFFFFF">BODY / KATAWAN (SA GITNA)</text>
+  <text x="905" y="1080" text-anchor="middle" font-size="27" font-weight="800" fill="#1E3A5F">7 Pieces:  10" × 12" × 6"  (25 × 30 × 15 cm)  +  1 Inside Shelf</text>
+
+  <!-- FRONT / HARAP (10" x 12" / 25 x 30 cm) -->
+  <rect x="298" y="1107" width="338" height="468" fill="#FFFFFF" stroke="#DC2626" stroke-width="4.5"/>
+  <circle cx="430" cy="1202" r="24" fill="#FEF2F2" stroke="#DC2626" stroke-width="3.5"/>
+  <circle cx="504" cy="1202" r="24" fill="#FEF2F2" stroke="#DC2626" stroke-width="3.5"/>
+  <text x="467" y="1254" text-anchor="middle" font-size="19" font-weight="800" fill="#DC2626">Trace Ultrasonic Sensor</text>
+  <text x="467" y="1316" text-anchor="middle" font-size="28" font-weight="900" fill="#111827">FRONT / HARAP</text>
+  <text x="467" y="1354" text-anchor="middle" font-size="27" font-weight="900" fill="#0F4C81">10" × 12"</text>
+  <text x="467" y="1386" text-anchor="middle" font-size="22" font-weight="700" fill="#475569">(25 × 30 cm)</text>
+  <circle cx="467" cy="1484" r="58" fill="#F8FAFC" stroke="#DC2626" stroke-width="3" stroke-dasharray="7,5"/>
+  <text x="467" y="1480" text-anchor="middle" font-size="19" font-weight="800" fill="#DC2626">Speaker Holes</text>
+  <text x="467" y="1505" text-anchor="middle" font-size="17" font-weight="700" fill="#DC2626">Ø6 cm (2.5")</text>
+
+  <!-- BACK / LIKOD (10" x 12" / 25 x 30 cm) -->
+  <rect x="658" y="1107" width="338" height="468" fill="#FFFFFF" stroke="#1E5A8A" stroke-width="4"/>
+  <text x="827" y="1152" text-anchor="middle" font-size="27" font-weight="900" fill="#111827">BACK / LIKOD</text>
+  <text x="827" y="1186" text-anchor="middle" font-size="24" font-weight="800" fill="#0F4C81">10" × 12" (25 × 30 cm)</text>
+  <rect x="702" y="1216" width="250" height="318" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="3.5" stroke-dasharray="10,6"/>
+  <text x="827" y="1348" text-anchor="middle" font-size="25" font-weight="900" fill="#0369A1">Back Door</text>
+  <text x="827" y="1384" text-anchor="middle" font-size="24" font-weight="800" fill="#0369A1">6" × 8"</text>
+  <text x="827" y="1416" text-anchor="middle" font-size="21" font-weight="700" fill="#475569">(15 × 20 cm)</text>
+  <text x="827" y="1456" text-anchor="middle" font-size="18" font-weight="600" fill="#475569">Pinto sa likod para</text>
+  <text x="827" y="1480" text-anchor="middle" font-size="18" font-weight="600" fill="#475569">sa Pi &amp; Power Bank</text>
+
+  <!-- LEFT SIDE (6" x 12" / 15 x 30 cm) -->
+  <rect x="1018" y="1107" width="236" height="468" fill="#FFFFFF" stroke="#DC2626" stroke-width="4"/>
+  <text x="1136" y="1148" text-anchor="middle" font-size="18" font-weight="800" fill="#DC2626">Big Servo (Left)</text>
+  <rect x="1076" y="1164" width="120" height="62" fill="#FEF2F2" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="7,4"/>
+  <text x="1136" y="1200" text-anchor="middle" font-size="18" font-weight="800" fill="#DC2626">4 × 2 cm</text>
+  <text x="1136" y="1250" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">(Trace Servo!)</text>
+  <text x="1136" y="1352" text-anchor="middle" font-size="25" font-weight="900" fill="#111827">LEFT SIDE</text>
+  <text x="1136" y="1386" text-anchor="middle" font-size="23" font-weight="700" fill="#475569">(KALIWA)</text>
+  <text x="1136" y="1434" text-anchor="middle" font-size="26" font-weight="900" fill="#0F4C81">6" × 12"</text>
+  <text x="1136" y="1468" text-anchor="middle" font-size="21" font-weight="700" fill="#475569">(15 × 30 cm)</text>
+
+  <!-- RIGHT SIDE (6" x 12" / 15 x 30 cm) -->
+  <rect x="1276" y="1107" width="236" height="468" fill="#FFFFFF" stroke="#DC2626" stroke-width="4"/>
+  <text x="1394" y="1148" text-anchor="middle" font-size="18" font-weight="800" fill="#DC2626">Big Servo (Right)</text>
+  <rect x="1334" y="1164" width="120" height="62" fill="#FEF2F2" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="7,4"/>
+  <text x="1394" y="1200" text-anchor="middle" font-size="18" font-weight="800" fill="#DC2626">4 × 2 cm</text>
+  <text x="1394" y="1250" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">(Trace Servo!)</text>
+  <text x="1394" y="1352" text-anchor="middle" font-size="25" font-weight="900" fill="#111827">RIGHT SIDE</text>
+  <text x="1394" y="1386" text-anchor="middle" font-size="23" font-weight="700" fill="#475569">(KANAN)</text>
+  <text x="1394" y="1434" text-anchor="middle" font-size="26" font-weight="900" fill="#0F4C81">6" × 12"</text>
+  <text x="1394" y="1468" text-anchor="middle" font-size="21" font-weight="700" fill="#475569">(15 × 30 cm)</text>
+
+  <!-- BOTTOM ROW OF BODY: ALL 3 ARE 10" x 6" (25 x 15 cm)! -->
+  <!-- TOP -->
+  <rect x="298" y="1612" width="388" height="315" fill="#FFFFFF" stroke="#1E5A8A" stroke-width="4"/>
+  <text x="492" y="1662" text-anchor="middle" font-size="26" font-weight="900" fill="#111827">TOP / ITAAS</text>
+  <text x="492" y="1698" text-anchor="middle" font-size="25" font-weight="900" fill="#0F4C81">10" × 6" (25 × 15 cm)</text>
+  <rect x="422" y="1736" width="140" height="128" rx="6" fill="#EFF6FF" stroke="#0284C7" stroke-width="3.5" stroke-dasharray="7,4"/>
+  <text x="492" y="1792" text-anchor="middle" font-size="19" font-weight="800" fill="#0369A1">Wire Hole</text>
+  <text x="492" y="1822" text-anchor="middle" font-size="19" font-weight="700" fill="#0369A1">2"×2" (5×5cm)</text>
+
+  <!-- BOTTOM -->
+  <rect x="712" y="1612" width="388" height="315" fill="#FFFFFF" stroke="#1E5A8A" stroke-width="4"/>
+  <text x="906" y="1662" text-anchor="middle" font-size="26" font-weight="900" fill="#111827">BOTTOM / ILALIM</text>
+  <text x="906" y="1698" text-anchor="middle" font-size="25" font-weight="900" fill="#0F4C81">10" × 6" (25 × 15 cm)</text>
+  <rect x="758" y="1752" width="114" height="96" rx="6" fill="#EFF6FF" stroke="#0284C7" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="815" y="1806" text-anchor="middle" font-size="17" font-weight="800" fill="#0369A1">L-Wire</text>
+  <rect x="940" y="1752" width="114" height="96" rx="6" fill="#EFF6FF" stroke="#0284C7" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="997" y="1806" text-anchor="middle" font-size="17" font-weight="800" fill="#0369A1">R-Wire</text>
+
+  <!-- INSIDE SHELF -->
+  <rect x="1126" y="1612" width="386" height="315" fill="#FFFFFF" stroke="#0F766E" stroke-width="4"/>
+  <text x="1319" y="1700" text-anchor="middle" font-size="26" font-weight="900" fill="#111827">INSIDE SHELF</text>
+  <text x="1319" y="1738" text-anchor="middle" font-size="25" font-weight="900" fill="#0F766E">10" × 6" (25 × 15 cm)</text>
+  <text x="1319" y="1782" text-anchor="middle" font-size="19" font-weight="700" fill="#475569">(Trim 1 cm para kasya sa loob)</text>
+  <text x="1319" y="1834" text-anchor="middle" font-size="21" font-weight="700" fill="#1E293B">Patungan ng Orange Pi,</text>
+  <text x="1319" y="1866" text-anchor="middle" font-size="21" font-weight="700" fill="#1E293B">PCA9685 &amp; Breadboard</text>
+
+
+  <rect x="1580" y="582" width="555" height="775" rx="22" fill="#F3E8FF" stroke="#8B5CF6" stroke-width="4"/>
+  <path d="M 1580 604 Q 1580 582 1602 582 L 2113 582 Q 2135 582 2135 604 L 2135 646 L 1580 646 Z" fill="#8B5CF6"/>
+  <text x="1857" y="627" text-anchor="middle" font-size="31" font-weight="900" fill="#FFFFFF">LEGS &amp; FEET / BINTI AT PAA</text>
+  <text x="1857" y="682" text-anchor="middle" font-size="22" font-weight="800" fill="#4C1D95">8 Same Leg Pieces:  4" × 10"  (10 × 25 cm)</text>
+
+  <text x="1720" y="724" text-anchor="middle" font-size="22" font-weight="800" fill="#1F2937">LEG 1 (4 pcs)</text>
+  <text x="1995" y="724" text-anchor="middle" font-size="22" font-weight="800" fill="#1F2937">LEG 2 (4 pcs)</text>
+
+  <!-- Leg 1 -->
+  <rect x="1608" y="740" width="106" height="295" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="1661" y="858" text-anchor="middle" font-size="22" font-weight="900" fill="#111827">4" × 10"</text>
+  <text x="1661" y="890" text-anchor="middle" font-size="18" font-weight="700" fill="#5B21B6">(10×25 cm)</text>
+  <text x="1661" y="924" text-anchor="middle" font-size="19" font-weight="800" fill="#6D28D9">×2 pcs</text>
+
+  <rect x="1726" y="740" width="106" height="295" fill="#FFFFFF" stroke="#DC2626" stroke-width="3.5"/>
+  <text x="1779" y="814" text-anchor="middle" font-size="22" font-weight="900" fill="#111827">4" × 10"</text>
+  <text x="1779" y="846" text-anchor="middle" font-size="18" font-weight="700" fill="#5B21B6">(10×25 cm)</text>
+  <text x="1779" y="878" text-anchor="middle" font-size="19" font-weight="800" fill="#6D28D9">×2 pcs</text>
+  <rect x="1742" y="936" width="74" height="44" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="1779" y="963" text-anchor="middle" font-size="14" font-weight="800" fill="#DC2626">Big Servo</text>
+  <text x="1779" y="1002" text-anchor="middle" font-size="15" font-weight="800" fill="#DC2626">4×2 cm</text>
+
+  <!-- Leg 2 -->
+  <rect x="1882" y="740" width="106" height="295" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="1935" y="858" text-anchor="middle" font-size="22" font-weight="900" fill="#111827">4" × 10"</text>
+  <text x="1935" y="890" text-anchor="middle" font-size="18" font-weight="700" fill="#5B21B6">(10×25 cm)</text>
+  <text x="1935" y="924" text-anchor="middle" font-size="19" font-weight="800" fill="#6D28D9">×2 pcs</text>
+
+  <rect x="2000" y="740" width="106" height="295" fill="#FFFFFF" stroke="#DC2626" stroke-width="3.5"/>
+  <text x="2053" y="814" text-anchor="middle" font-size="22" font-weight="900" fill="#111827">4" × 10"</text>
+  <text x="2053" y="846" text-anchor="middle" font-size="18" font-weight="700" fill="#5B21B6">(10×25 cm)</text>
+  <text x="2053" y="878" text-anchor="middle" font-size="19" font-weight="800" fill="#6D28D9">×2 pcs</text>
+  <rect x="2016" y="936" width="74" height="44" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="2053" y="963" text-anchor="middle" font-size="14" font-weight="800" fill="#DC2626">Big Servo</text>
+  <text x="2053" y="1002" text-anchor="middle" font-size="15" font-weight="800" fill="#DC2626">4×2 cm</text>
+
+  <!-- 2 FEET / PAA (5" x 7" x 2" / 13 x 18 x 5 cm) -->
+  <text x="1857" y="1078" text-anchor="middle" font-size="22" font-weight="800" fill="#4C1D95">2 FEET / PAA  —  5" × 7" × 2"  (13 × 18 × 5 cm)</text>
+  <rect x="1608" y="1096" width="242" height="114" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="1729" y="1138" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">Top &amp; Bottom (×4)</text>
+  <text x="1729" y="1170" text-anchor="middle" font-size="22" font-weight="900" fill="#5B21B6">5" × 7"</text>
+  <text x="1729" y="1196" text-anchor="middle" font-size="18" font-weight="700" fill="#64748B">(13 × 18 cm)</text>
+
+  <rect x="1866" y="1096" width="240" height="114" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="1986" y="1138" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">Left &amp; Right (×4)</text>
+  <text x="1986" y="1170" text-anchor="middle" font-size="22" font-weight="900" fill="#5B21B6">7" × 2"</text>
+  <text x="1986" y="1196" text-anchor="middle" font-size="18" font-weight="700" fill="#64748B">(18 × 5 cm)</text>
+
+  <rect x="1608" y="1224" width="498" height="104" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="1857" y="1266" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">Foot Front &amp; Back Caps (×4 pcs)</text>
+  <text x="1857" y="1302" text-anchor="middle" font-size="22" font-weight="900" fill="#5B21B6">5" × 2"   (13 × 5 cm)</text>
+
+
+  <rect x="1580" y="1387" width="555" height="585" rx="22" fill="#CCFBF1" stroke="#0D9488" stroke-width="4"/>
+  <path d="M 1580 1409 Q 1580 1387 1602 1387 L 2113 1387 Q 2135 1387 2135 1409 L 2135 1451 L 1580 1451 Z" fill="#14B8A6"/>
+  <text x="1857" y="1432" text-anchor="middle" font-size="31" font-weight="900" fill="#FFFFFF">ARMS / KAMAY (SA GILID)</text>
+  <text x="1857" y="1488" text-anchor="middle" font-size="22" font-weight="800" fill="#115E59">4 Same Pieces:  3" × 9"  (8 × 23 cm) — 2 per Arm</text>
+
+  <text x="1720" y="1528" text-anchor="middle" font-size="22" font-weight="800" fill="#1F2937">LEFT ARM (2 pcs)</text>
+  <text x="1995" y="1528" text-anchor="middle" font-size="22" font-weight="800" fill="#1F2937">RIGHT ARM (2 pcs)</text>
+
+  <rect x="1616" y="1544" width="96" height="278" rx="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+  <circle cx="1664" cy="1588" r="10" fill="#CBD5E1" stroke="#0F766E" stroke-width="2"/>
+  <text x="1664" y="1672" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">3" × 9"</text>
+  <text x="1664" y="1702" text-anchor="middle" font-size="16" font-weight="700" fill="#0F766E">(8×23cm)</text>
+
+  <rect x="1726" y="1544" width="96" height="278" rx="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+  <circle cx="1774" cy="1588" r="10" fill="#CBD5E1" stroke="#0F766E" stroke-width="2"/>
+  <text x="1774" y="1672" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">3" × 9"</text>
+  <text x="1774" y="1702" text-anchor="middle" font-size="16" font-weight="700" fill="#0F766E">(8×23cm)</text>
+
+  <rect x="1892" y="1544" width="96" height="278" rx="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+  <circle cx="1940" cy="1588" r="10" fill="#CBD5E1" stroke="#0F766E" stroke-width="2"/>
+  <text x="1940" y="1672" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">3" × 9"</text>
+  <text x="1940" y="1702" text-anchor="middle" font-size="16" font-weight="700" fill="#0F766E">(8×23cm)</text>
+
+  <rect x="2002" y="1544" width="96" height="278" rx="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+  <circle cx="2050" cy="1588" r="10" fill="#CBD5E1" stroke="#0F766E" stroke-width="2"/>
+  <text x="2050" y="1672" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">3" × 9"</text>
+  <text x="2050" y="1702" text-anchor="middle" font-size="16" font-weight="700" fill="#0F766E">(8×23cm)</text>
+
+  <rect x="1608" y="1844" width="498" height="102" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+  <text x="1857" y="1886" text-anchor="middle" font-size="18" font-weight="900" fill="#111827">Optional Cute Ears (2 Circles) + Corner Braces</text>
+  <text x="1857" y="1918" text-anchor="middle" font-size="18" font-weight="700" fill="#0F766E">2" Circles (5 cm) for Head  +  2"×2" Corner Triangles</text>
+
+
+  <line x1="295" y1="2034" x2="435" y2="2034" stroke="#DC2626" stroke-width="6"/>
+  <text x="458" y="2043" font-size="25" font-weight="900" fill="#B91C1C">RED LINES = CUT OUT (Gupitin + butas ng Screen, Sensor, at 4× Big Servo)</text>
+  <text x="458" y="2080" font-size="22" font-weight="600" fill="#374151">Tip: Ipatong lang at i-trace gamit ang lapis ang Screen, Ultrasonic, at Big Servo bago gupitin!</text>
+
+  <line x1="295" y1="2116" x2="435" y2="2116" stroke="#0284C7" stroke-width="5" stroke-dasharray="12,6"/>
+  <text x="458" y="2125" font-size="23" font-weight="800" fill="#0369A1">BLUE DASHED = Back Door (6"×8" / 15×20 cm) &amp; Wire Holes (2"×2" / 5×5 cm)</text>
+
+  <rect x="1580" y="2002" width="555" height="126" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="3"/>
+  <text x="1857" y="2048" text-anchor="middle" font-size="25" font-weight="900" fill="#1E293B">EASY HEIGHT CHECK</text>
+  <text x="1857" y="2084" text-anchor="middle" font-size="22" font-weight="800" fill="#0F4C81">6" + 12" + 10" + 2" = 30" (2.5 FT)</text>
+  <text x="1857" y="2114" text-anchor="middle" font-size="20" font-weight="700" fill="#475569">15 + 30 + 25 + 5 = 75 cm Total!</text>
+
+<text x="1200.0" y="2262" text-anchor="middle" font-size="40" font-weight="900" fill="#111827">ASSEMBLY GUIDE (Paano Buuin — 5 Easy Steps)</text>
+
+  <rect x="72" y="2300" width="428" height="820" rx="24" fill="#FFFFFF" stroke="#EAB308" stroke-width="4" filter="url(#cardShadow)"/>
+  <path d="M 72 2324 Q 72 2300 96 2300 L 476 2300 Q 500 2300 500 2324 L 500 2378 L 72 2378 Z" fill="#FEF08A"/>
+  <text x="286.0" y="2353" text-anchor="middle" font-size="29" font-weight="900" fill="#713F12">1. ULO (HEAD)</text>
+
+  <g transform="translate(282, 2592)">
+    <polygon points="-70,-118 10,-152 88,-118 8,-84" fill="#FDE68A" stroke="#78350F" stroke-width="3.5"/>
+    <polygon points="-86,-66 -12,-34 -12,78 -86,46" fill="#FEF3C7" stroke="#78350F" stroke-width="3.5"/>
+    <polygon points="-2,-30 78,-64 78,48 -2,82" fill="#FFFFFF" stroke="#78350F" stroke-width="3.5"/>
+    <polygon points="10,-14 66,-38 66,34 10,58" fill="#0F172A"/>
+    <circle cx="28" cy="10" r="7" fill="#5EF2F2" filter="url(#cyanGlow)"/>
+    <circle cx="50" cy="0" r="7" fill="#5EF2F2" filter="url(#cyanGlow)"/>
+    <path d="M 30 28 Q 40 34 50 20" fill="none" stroke="#5EF2F2" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="-70,96 10,62 88,96 8,130" fill="#FDE68A" stroke="#78350F" stroke-width="3.5"/>
+    <path d="M 4 104 L 4 152" stroke="#F59E0B" stroke-width="5"/>
+    <path d="M 14 104 L 14 152" stroke="#0EA5E9" stroke-width="5"/>
+    <text x="-152" y="-114" font-size="18" font-weight="800" fill="#78350F">6"×6" (15cm)</text>
+    <text x="-134" y="148" font-size="18" font-weight="800" fill="#0284C7">Long Wires</text>
+  </g>
+  
+    <g transform="translate(397,2508) scale(0.92,0.92)">
+      <rect x="46" y="-26" width="38" height="10" rx="4" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+      <path d="M -8 -28 L 54 -28 L 54 -8 L 32 -8 L 42 26 L 22 30 L 12 -6 L -8 -10 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 8 -6 L 4 8 L 14 8" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="-8,-24 -28,-19 -28,-15 -8,-12" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="-33" cy="-16" r="5" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+    </g>
+
+  <line x1="100" y1="2798" x2="472" y2="2798" stroke="#FEF08A" stroke-width="3"/>
+  <text x="286.0" y="2845" text-anchor="middle" font-size="25" font-weight="900" fill="#1F2937">6 Squares: 6" × 6"</text>
+  <text x="286.0" y="2878" text-anchor="middle" font-size="22" font-weight="800" fill="#A16207">(15 × 15 cm bawat isa)</text>
+  <text x="286.0" y="2926" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Idikit para maging cube.</text>
+  <text x="286.0" y="2958" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Ikabit ang 2.4" screen sa</text>
+  <text x="286.0" y="2990" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">harap at padaanin ang</text>
+  <text x="286.0" y="3022" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">mahabang wire sa ilalim.</text>
+
+
+  <rect x="529" y="2300" width="428" height="820" rx="24" fill="#FFFFFF" stroke="#2B7CB8" stroke-width="4" filter="url(#cardShadow)"/>
+  <path d="M 529 2324 Q 529 2300 553 2300 L 933 2300 Q 957 2300 957 2324 L 957 2378 L 529 2378 Z" fill="#BFDBFE"/>
+  <text x="743.0" y="2353" text-anchor="middle" font-size="29" font-weight="900" fill="#1E3A8A">2. KATAWAN (BODY)</text>
+
+  <g transform="translate(743, 2596)">
+    <polygon points="-85,-116 5,-148 95,-116 5,-84" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3.5"/>
+    <polygon points="-98,-78 -8,-46 -8,110 -98,78" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="3.5"/>
+    <rect x="-78" y="-38" width="44" height="36" rx="4" fill="#1E293B"/>
+    <polygon points="0,-42 92,-74 92,82 0,114" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="3.5"/>
+    <circle cx="32" cy="-8" r="13" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.5"/>
+    <circle cx="64" cy="-20" r="13" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.5"/>
+    <circle cx="48" cy="52" r="24" fill="#E2E8F0" stroke="#475569" stroke-width="2.5" stroke-dasharray="4,3"/>
+    <line x1="-88" y1="12" x2="-14" y2="38" stroke="#16A34A" stroke-width="7"/>
+    <rect x="-80" y="50" width="52" height="24" rx="4" fill="#334155"/>
+    <text x="-150" y="-66" font-size="16" font-weight="800" fill="#DC2626">Big Servo</text>
+    <text x="-148" y="114" font-size="16" font-weight="800" fill="#1E3A8A">Power Bank</text>
+    <text x="16" y="148" font-size="18" font-weight="800" fill="#1E3A8A">10"×12"×6"</text>
+  </g>
+  
+    <g transform="translate(859,2502) scale(0.92,0.92)">
+      <rect x="46" y="-26" width="38" height="10" rx="4" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+      <path d="M -8 -28 L 54 -28 L 54 -8 L 32 -8 L 42 26 L 22 30 L 12 -6 L -8 -10 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 8 -6 L 4 8 L 14 8" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="-8,-24 -28,-19 -28,-15 -8,-12" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="-33" cy="-16" r="5" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+    </g>
+
+  <line x1="557" y1="2798" x2="929" y2="2798" stroke="#BFDBFE" stroke-width="3"/>
+  <text x="743.0" y="2845" text-anchor="middle" font-size="25" font-weight="900" fill="#1F2937">Box: 10" × 12" × 6"</text>
+  <text x="743.0" y="2878" text-anchor="middle" font-size="22" font-weight="800" fill="#1E40AF">(25 × 30 × 15 cm)</text>
+  <text x="743.0" y="2926" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Ilagay ang Sensor &amp; Speaker</text>
+  <text x="743.0" y="2958" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">sa harap, 2 Big Servo sa gilid,</text>
+  <text x="743.0" y="2990" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Orange Pi/PCA sa shelf, at</text>
+  <text x="743.0" y="3022" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Power Bank + Battery sa baba.</text>
+
+
+  <rect x="986" y="2300" width="428" height="820" rx="24" fill="#FFFFFF" stroke="#0D9488" stroke-width="4" filter="url(#cardShadow)"/>
+  <path d="M 986 2324 Q 986 2300 1010 2300 L 1390 2300 Q 1414 2300 1414 2324 L 1414 2378 L 986 2378 Z" fill="#99F6E4"/>
+  <text x="1200.0" y="2353" text-anchor="middle" font-size="29" font-weight="900" fill="#115E59">3. MGA KAMAY (ARMS)</text>
+
+  <g transform="translate(1186, 2596)">
+    <rect x="-112" y="-92" width="64" height="206" rx="32" fill="#CCFBF1" stroke="#0F766E" stroke-width="3.5"/>
+    <rect x="-92" y="-82" width="64" height="206" rx="32" fill="#FFFFFF" stroke="#0F766E" stroke-width="3.5"/>
+    <circle cx="-60" cy="-42" r="14" fill="#1E293B"/>
+    <circle cx="-60" cy="-42" r="5" fill="#FACC15"/>
+    <rect x="24" y="-88" width="68" height="210" rx="34" fill="#99F6E4" stroke="#0F766E" stroke-width="3.5"/>
+    <rect x="34" y="-78" width="48" height="190" rx="24" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" stroke-dasharray="5,4"/>
+    <circle cx="58" cy="-42" r="16" fill="#1E293B"/>
+    <rect x="52" y="-48" width="38" height="12" rx="6" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+    <text x="-74" y="152" text-anchor="middle" font-size="18" font-weight="800" fill="#0F766E">3"×9" (8×23cm)</text>
+    <text x="68" y="152" text-anchor="middle" font-size="17" font-weight="800" fill="#115E59">Servo Horn</text>
+  </g>
+  
+    <g transform="translate(1314,2506) scale(0.92,0.92)">
+      <rect x="46" y="-26" width="38" height="10" rx="4" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+      <path d="M -8 -28 L 54 -28 L 54 -8 L 32 -8 L 42 26 L 22 30 L 12 -6 L -8 -10 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 8 -6 L 4 8 L 14 8" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="-8,-24 -28,-19 -28,-15 -8,-12" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="-33" cy="-16" r="5" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+    </g>
+
+  <line x1="1014" y1="2798" x2="1386" y2="2798" stroke="#99F6E4" stroke-width="3"/>
+  <text x="1200.0" y="2845" text-anchor="middle" font-size="25" font-weight="900" fill="#1F2937">4 Paddles: 3" × 9"</text>
+  <text x="1200.0" y="2878" text-anchor="middle" font-size="22" font-weight="800" fill="#0F766E">(8 × 23 cm bawat isa)</text>
+  <text x="1200.0" y="2926" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Pagdikitin ang 2 layers sa</text>
+  <text x="1200.0" y="2958" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">bawat kamay para matibay</text>
+  <text x="1200.0" y="2990" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">at magaan, saka ikabit sa</text>
+  <text x="1200.0" y="3022" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">2 Big Shoulder Servos.</text>
+
+
+  <rect x="1443" y="2300" width="428" height="820" rx="24" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="4" filter="url(#cardShadow)"/>
+  <path d="M 1443 2324 Q 1443 2300 1467 2300 L 1847 2300 Q 1871 2300 1871 2324 L 1871 2378 L 1443 2378 Z" fill="#DDD6FE"/>
+  <text x="1657.0" y="2353" text-anchor="middle" font-size="29" font-weight="900" fill="#4C1D95">4. BINTI AT PAA (LEGS)</text>
+
+  <g transform="translate(1639, 2596)">
+    <polygon points="-98,-112 -52,-130 -6,-112 -52,-94" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3"/>
+    <polygon points="-98,-112 -52,-94 -52,66 -98,48" fill="#EDE9FE" stroke="#4C1D95" stroke-width="3"/>
+    <polygon points="-52,-94 -6,-112 -6,48 -52,66" fill="#DDD6FE" stroke="#4C1D95" stroke-width="3"/>
+    <rect x="-86" y="4" width="28" height="36" rx="4" fill="#1E293B"/>
+    <rect x="-112" y="72" width="114" height="44" rx="14" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3.5"/>
+
+    <polygon points="18,-112 64,-130 110,-112 64,-94" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3"/>
+    <polygon points="18,-112 64,-94 64,66 18,48" fill="#EDE9FE" stroke="#4C1D95" stroke-width="3"/>
+    <polygon points="64,-94 110,-112 110,48 64,66" fill="#DDD6FE" stroke="#4C1D95" stroke-width="3"/>
+    <rect x="74" y="4" width="28" height="36" rx="4" fill="#1E293B"/>
+    <path d="M 64 -112 L 64 -152" stroke="#EF4444" stroke-width="5" stroke-dasharray="8,5"/>
+    <rect x="8" y="72" width="114" height="44" rx="14" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3.5"/>
+
+    <text x="8" y="150" text-anchor="middle" font-size="18" font-weight="800" fill="#4C1D95">Legs 10" + Feet 2" (30 cm)</text>
+  </g>
+  
+    <g transform="translate(1779,2508) scale(0.92,0.92)">
+      <rect x="46" y="-26" width="38" height="10" rx="4" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+      <path d="M -8 -28 L 54 -28 L 54 -8 L 32 -8 L 42 26 L 22 30 L 12 -6 L -8 -10 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 8 -6 L 4 8 L 14 8" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="-8,-24 -28,-19 -28,-15 -8,-12" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="-33" cy="-16" r="5" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+    </g>
+
+  <line x1="1471" y1="2798" x2="1843" y2="2798" stroke="#DDD6FE" stroke-width="3"/>
+  <text x="1657.0" y="2845" text-anchor="middle" font-size="25" font-weight="900" fill="#1F2937">Legs 4"×10" + Feet 5"×7"</text>
+  <text x="1657.0" y="2878" text-anchor="middle" font-size="22" font-weight="800" fill="#6D28D9">(10×25 cm + 13×18 cm)</text>
+  <text x="1657.0" y="2926" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">Buuin ang 2 Binti (4 pcs each)</text>
+  <text x="1657.0" y="2958" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">at 2 malapad na Paa. Ikabit</text>
+  <text x="1657.0" y="2990" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">ang 2 Big Foot Servos at idaan</text>
+  <text x="1657.0" y="3022" text-anchor="middle" font-size="22" font-weight="600" fill="#4B5563">ang mahabang wire sa loob.</text>
+
+
+  <rect x="1900" y="2300" width="428" height="820" rx="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" filter="url(#cardShadow)"/>
+  <path d="M 1900 2324 Q 1900 2300 1924 2300 L 2304 2300 Q 2328 2300 2328 2324 L 2328 2378 L 1900 2378 Z" fill="#1E293B"/>
+  <text x="2114.0" y="2353" text-anchor="middle" font-size="28" font-weight="900" fill="#FFFFFF">5. BUONG GUIDEBOT</text>
+
+  <g transform="translate(2056, 2590)">
+    <rect x="-106" y="-114" width="38" height="114" rx="19" fill="#5EEAD4" stroke="#115E59" stroke-width="3.5" transform="rotate(-28 -87 -30)"/>
+    <rect x="68" y="-36" width="38" height="114" rx="19" fill="#5EEAD4" stroke="#115E59" stroke-width="3.5" transform="rotate(-14 87 -10)"/>
+    <rect x="-54" y="88" width="44" height="96" rx="8" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3.5"/>
+    <rect x="10" y="88" width="44" height="96" rx="8" fill="#C4B5FD" stroke="#4C1D95" stroke-width="3.5"/>
+    <rect x="-66" y="176" width="60" height="28" rx="12" fill="#A78BFA" stroke="#4C1D95" stroke-width="3.5"/>
+    <rect x="6" y="176" width="60" height="28" rx="12" fill="#A78BFA" stroke="#4C1D95" stroke-width="3.5"/>
+    <rect x="-72" y="-56" width="144" height="148" rx="18" fill="#93C5FD" stroke="#1E3A8A" stroke-width="4"/>
+    <circle cx="-18" cy="-16" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="18" cy="-16" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="0" cy="46" r="24" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.5" stroke-dasharray="4,3"/>
+    <rect x="-56" y="-164" width="112" height="102" rx="20" fill="#FDE047" stroke="#854D0E" stroke-width="4"/>
+    <rect x="-40" y="-148" width="80" height="72" rx="12" fill="#0F172A"/>
+    <rect x="-26" y="-132" width="16" height="22" rx="7" fill="#5EF2F2" filter="url(#cyanGlow)"/>
+    <rect x="10" y="-132" width="16" height="22" rx="7" fill="#5EF2F2" filter="url(#cyanGlow)"/>
+    <path d="M -14 -96 Q 0 -84 14 -96" fill="none" stroke="#5EF2F2" stroke-width="4" stroke-linecap="round"/>
+
+    <line x1="60" y1="-122" x2="104" y2="-122" stroke="#1E293B" stroke-width="2.5"/>
+    <text x="110" y="-128" font-size="18" font-weight="800" fill="#854D0E">Ulo: 6"</text>
+    <text x="110" y="-106" font-size="16" font-weight="700" fill="#4B5563">(15 cm)</text>
+
+    <line x1="76" y1="18" x2="104" y2="18" stroke="#1E293B" stroke-width="2.5"/>
+    <text x="110" y="12" font-size="18" font-weight="800" fill="#1E3A8A">Body: 12"</text>
+    <text x="110" y="34" font-size="16" font-weight="700" fill="#4B5563">(30 cm)</text>
+
+    <line x1="60" y1="138" x2="104" y2="138" stroke="#1E293B" stroke-width="2.5"/>
+    <text x="110" y="132" font-size="18" font-weight="800" fill="#4C1D95">Legs+Feet</text>
+    <text x="110" y="154" font-size="16" font-weight="700" fill="#4B5563">12" (30 cm)</text>
+  </g>
+
+  <line x1="1928" y1="2798" x2="2300" y2="2798" stroke="#CBD5E1" stroke-width="3"/>
+  <text x="2114.0" y="2845" text-anchor="middle" font-size="25" font-weight="900" fill="#0F4C81">TOTAL: 30" (75 cm)</text>
+  <text x="2114.0" y="2878" text-anchor="middle" font-size="22" font-weight="800" fill="#0F4C81">= 2.5 FEET TALL!</text>
+  <text x="2114.0" y="2926" text-anchor="middle" font-size="22" font-weight="600" fill="#1F2937">Idikit lahat gamit ang</text>
+  <text x="2114.0" y="2958" text-anchor="middle" font-size="22" font-weight="600" fill="#1F2937">Hot Glue Gun / PVC Cement.</text>
+  <text x="2114.0" y="3004" text-anchor="middle" font-size="20" font-weight="800" fill="#B91C1C">I-test muna ang 4 Big Servos</text>
+  <text x="2114.0" y="3032" text-anchor="middle" font-size="20" font-weight="800" fill="#B91C1C">bago idikit ang kamay &amp; paa!</text>
+
+</svg>

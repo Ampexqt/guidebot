@@ -1,6 +1,6 @@
-# GuideBot — campus assistant and Orange Pi robot
+# GuideBot: Humanoid Campus Information Assistant
 
-A Python campus information assistant with a Windows Tkinter simulator, a terminal simulation, and a separate integrated Orange Pi hardware program. The existing simulator modes keep using simulated hardware.
+A Python humanoid campus information assistant robot with a Windows Tkinter simulator, a terminal simulation, and a separate integrated Orange Pi hardware program. The existing simulator modes keep using simulated hardware.
 
 **Physical robot:** see [setup and GitHub deployment](docs/ROBOT_RUNTIME.md) for `python3 -m guidebot.robot`. It combines the tested TFT/touch screen, USB speech, HC-SR04 visitor detection, and optional unloaded PCA9685 servo motions. The four motors are two hands and two feet, with no head or neck. Individual component tests have passed according to the user; combined operation on the Pi remains to be verified.
 

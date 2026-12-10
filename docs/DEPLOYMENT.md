@@ -1,4 +1,4 @@
-# Orange Pi One deployment — terminal simulation only
+# GuideBot: Humanoid Campus Information Assistant — Orange Pi One Deployment (Terminal Simulation Only)
 
 For the new **physical robot** entry point, dependencies, GitHub clone/pull commands and combined acceptance checks, use [ROBOT_RUNTIME.md](ROBOT_RUNTIME.md). This older page describes only `python -m guidebot --headless`, which remains a simulation. Its historical hardware status and test counts below predate the integrated program.
 

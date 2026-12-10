@@ -1,5 +1,43 @@
 # GuideBot: Humanoid Campus Information Assistant — Project Notes
 
+## December 10–11, 2026 — title update, Tailscale SSH, verified channel map, obstacle/gait behavior, and auto-boot setup
+
+- **Project title standardized:** Updated headings and descriptions across `README.md` and `docs/*.md` to **GuideBot: Humanoid Campus Information Assistant** (`2959e15`).
+- **Networking & Tailscale SSH:**
+  - Confirmed the Orange Pi One (`recursia@orangepione`, Armbian v26.8.3 / Debian Trixie, LAN `192.168.1.9`) and Windows laptop (`DESKTOP-S3R4BS1`, Wi-Fi `192.168.1.7` on `WIFI NILA DAGONDON`) were on the same router (`192.168.1.1`, MAC `c4:eb:ff:47:30:5c`), where router Wi-Fi-to-LAN isolation blocked direct `ssh recursia@192.168.1.9`.
+  - Installed Tailscale on both devices under `ampexqt.github` (`orangepione` assigned `100.84.170.30`). Confirmed reliable SSH access via `ssh recursia@orangepione` without changing router admin settings.
+- **Physical PCA9685 & servo testing:**
+  - Verified PCA9685 detection on I2C bus 0 at `0x40` (`sudo i2cdetect -y 0`).
+  - Confirmed all 4 servos (Channels `0–3`) move physically on `tools/servo_sequence_test.py` and full-range sweeps (`700–2300 µs`).
+  - Enabled servos by default in `guidebot.robot` (with `--no-motors` opt-out; `e35e018`) and expanded `PCA9685.pulse()` to allow `500–2500 µs` on channels `0–3` (`35851ec`).
+  - Recorded hardware power observation: `1000 µs` and `2000 µs` produce equal torque (direction/position only); vibrating/weak servos and fading bursts were caused by low/draining batteries on the PCA9685 green `V+ / GND` supply. Recommended fresh high-drain Alkaline/NiMH AAs, a 2S 18650 + 5V/6V 3A+ buck converter, or a 5V 3A–5A wall adapter for presentation reliability.
+- **Physical servo channel verification (`tools/servo_identify_test.py`):**
+  - Added a 1-by-1 spoken servo identification tool (`334757f`) that announces and sweeps each channel individually at 100% volume.
+  - User physically tested and confirmed the real wiring map, which was applied across `guidebot/robot.py`, `guidebot/robot_devices.py`, `tools/servo_sequence_test.py`, `tools/servo_identify_test.py`, `tools/obstacle_demo_test.py`, `docs/ROBOT_RUNTIME.md`, and `tools/SERVO_SEQUENCE_TEST.md` (`e3d82d2`):
+    - **Channel `0`:** Right hand
+    - **Channel `1`:** Left hand
+    - **Channel `2`:** Right foot
+    - **Channel `3`:** Left foot
+- **Standalone ultrasonic obstacle demo (`tools/obstacle_demo_test.py`):**
+  - Added presentation obstacle demo and simulated unit tests (`tools/test_obstacle_demo.py`; `d04a2e7` → `9641fc6` → `e3d82d2`).
+  - Verified live HC-SR04 readings on the Orange Pi (~105 cm clear, 4–21 cm blocked).
+  - Resolved 180° positional servo parking by continuously alternating full-stroke strides (`2000 ↔ 1000 µs`, one foot at a time) on the feet channels (`Ch 3` Left foot and `Ch 2` Right foot) for as long as an obstacle remains `< 35 cm`, speaking `"There is something blocking the way."` at 100% volume every 4 s, and stopping PWM immediately once clear (`>= 40 cm` or 3 consecutive open-space timeouts). Confirmed working physically by the user.
+- **Integrated `guidebot.robot` motion, touch fix, and feet-only obstacle reaction:**
+  - Added 4-servo alternating walking + hand-gesturing routine (`WALK_ROUTINE`: `Ch 0` Right hand → `Ch 3` Left foot → `Ch 1` Left hand → `Ch 2` Right foot, strictly **1 servo energized at a time** to prevent 2-servo voltage spikes) when a destination is selected on the menu or Repeat is tapped, stopping automatically when speech ends or on Menu/Home (`65c3f58`, `74f3b59`).
+  - Fixed unresponsive/dropped quick taps on the 2.4" TFT touchscreen by removing the redundant post-ADC `display.pressed()` recheck and adding `Touch: (x, y) -> action` console logging (`74f3b59`).
+  - Added feet-only ultrasonic reaction (`FEET_ROUTINE`: **only Channels `2` and `3`**, keeping hands `0` and `1` completely off) when `guidebot.robot` detects an object `< 45 cm` (`58d63ad`).
+- **Speaker volume & auto-boot service (`guidebot.service`):**
+  - Set default speaker volume to 100% max (`--speech-amplitude 200` + `maximize_alsa_volume()` setting all `CD002AUDIO` controls to `100% unmute`) across `guidebot.robot`, `robot_devices.py`, `install_robot_service.py`, and `obstacle_demo_test.py` (`d04a2e7`).
+  - Addressed quieter speech after the initial boot sentence by calling `maximize_alsa_volume()` before **every** `Speech.say()` utterance (`2508f32`).
+  - Added `"Guide Bot is ready."` startup announcement and updated `tools/install_robot_service.py` to wait for `local-fs.target`/`sound.target`/`alsa-restore.service` with `RestartSec=3` (`933f21c`).
+- **Cold power-off white-screen diagnosis & SD-card recovery:**
+  - Diagnosed white TFT screen after unplugging power immediately following `git pull`: `guidebot/robot.py` and `.git/objects/58/d63ad8...` were truncated to 0 bytes, causing `guidebot.service` to exit cleanly in 125 ms (`status=0/SUCCESS`, 2.1 MB RAM) without running.
+  - Recovered via fresh clone from `https://github.com/Ampexqt/guidebot.git`, `sync`, and `sudo python3 -m tools.install_robot_service --speech-amplitude 200`.
+  - Operational rule: always run `sync` after `git pull` and shut down cleanly with `sudo poweroff` (wait ~10 s) before unplugging power.
+- **Verification & next steps:**
+  - Automated checks on Windows: **91 application tests + 30 standalone hardware-tool tests passed**; `python -m guidebot.robot --check` valid.
+  - Next: pull `2508f32` (`cd ~/guidebot && git pull && sync && sudo systemctl restart guidebot`) and confirm consistent 100% speech volume across multiple utterances; use fresh/charged batteries or a 5V 3A+ servo supply; replace placeholder routes in `guidebot/data/campus.json` with real campus directions before final presentation.
+
 ## November 6, 2026 — integrated hardware runtime
 
 - User reports speaker, LCD/touch, ultrasonic and servo component tests work.

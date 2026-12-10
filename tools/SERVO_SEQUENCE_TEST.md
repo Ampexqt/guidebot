@@ -12,14 +12,14 @@ holding torque, so support any attached mechanism. Do not change servo plugs
 while powered. Connect servo power directly to the PCA9685 green terminal, not
 the breadboard. See [combined wiring](../docs/COMBINED_WIRING.md).
 
-Proposed channel names, pending identification of the actual motors:
+Verified channel map:
 
 | Channel | Role |
 | --- | --- |
-| 0 | Left hand |
-| 1 | Right hand |
-| 2 | Left foot |
-| 3 | Right foot |
+| 0 | Right hand |
+| 1 | Left hand |
+| 2 | Right foot |
+| 3 | Left foot |
 
 In Windows Command Prompt/PowerShell, transfer the file (the board's current
 address is 192.168.68.125; recheck if it changes):

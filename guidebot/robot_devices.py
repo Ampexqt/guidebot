@@ -88,14 +88,14 @@ class Speech:
 
 WALK_STEP_SECONDS = 0.35
 WALK_ROUTINE = (
-    (0, 2000),  # Left hand forward
-    (0, 1000),  # Left hand return
-    (3, 2000),  # Right foot step
-    (3, 1000),  # Right foot return
-    (1, 2000),  # Right hand forward
-    (1, 1000),  # Right hand return
-    (2, 2000),  # Left foot step
-    (2, 1000),  # Left foot return
+    (0, 2000),  # Right hand forward
+    (0, 1000),  # Right hand return
+    (3, 2000),  # Left foot step (opposite limb)
+    (3, 1000),  # Left foot return
+    (1, 2000),  # Left hand forward
+    (1, 1000),  # Left hand return
+    (2, 2000),  # Right foot step (opposite limb)
+    (2, 1000),  # Right foot return
 )
 
 

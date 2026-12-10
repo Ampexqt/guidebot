@@ -3,7 +3,7 @@
 
 Behavior:
 - While an object/wall is in front of the HC-SR04 ultrasonic sensor (< 35 cm):
-  * Feet servos (Channel 2 = Left foot, Channel 3 = Right foot) continuously alternate
+  * Feet servos (Channel 3 = Left foot, Channel 2 = Right foot) continuously alternate
     full-stroke steps (2000 us <-> 1000 us, one foot at a time so peak current stays low
     and 180-degree servos keep visibly stepping without ever parking in place).
   * USB speaker speaks "There is something blocking the way." at 100% max volume
@@ -40,7 +40,7 @@ DEFAULT_STEP_TIME = 0.45
 class ObstacleDemo:
     """Continuously alternate feet servos while blocked; stop immediately when clear."""
 
-    def __init__(self, controller, speech, *, left_channel=2, right_channel=3,
+    def __init__(self, controller, speech, *, left_channel=3, right_channel=2,
                  high_us=DEFAULT_HIGH_US, low_us=DEFAULT_LOW_US,
                  step_time=DEFAULT_STEP_TIME, threshold_cm=35.0, clear_cm=40.0,
                  cooldown=4.0, clear_confirm=2, timeout_clear=3,
@@ -161,10 +161,10 @@ def _stop_signal(*_):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bus', type=int, default=0, help='PCA9685 I2C bus (default: 0).')
-    parser.add_argument('--left-foot', type=int, default=2, choices=range(4),
-                        help='PCA9685 channel for left foot servo (default: 2).')
-    parser.add_argument('--right-foot', type=int, default=3, choices=range(4),
-                        help='PCA9685 channel for right foot servo (default: 3).')
+    parser.add_argument('--left-foot', type=int, default=3, choices=range(4),
+                        help='PCA9685 channel for left foot servo (default: 3).')
+    parser.add_argument('--right-foot', type=int, default=2, choices=range(4),
+                        help='PCA9685 channel for right foot servo (default: 2).')
     parser.add_argument('--high-us', type=int, default=DEFAULT_HIGH_US,
                         help=f'High stride pulse width in us (default: {DEFAULT_HIGH_US}).')
     parser.add_argument('--low-us', type=int, default=DEFAULT_LOW_US,

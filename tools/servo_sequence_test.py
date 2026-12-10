@@ -10,7 +10,7 @@ import argparse
 import time
 
 ADDRESS = 0x40
-CHANNELS = [(0, 'Left hand'), (1, 'Right hand'), (2, 'Left foot'), (3, 'Right foot')]
+CHANNELS = [(0, 'Right hand'), (1, 'Left hand'), (2, 'Right foot'), (3, 'Left foot')]
 PULSES_US = (1500, 700, 2300, 1500)
 
 

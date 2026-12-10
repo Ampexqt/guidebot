@@ -20,8 +20,8 @@ class ObstacleDemoTests(unittest.TestCase):
         demo = ObstacleDemo(
             controller,
             speech,
-            left_channel=2,
-            right_channel=3,
+            left_channel=3,
+            right_channel=2,
             high_us=DEFAULT_HIGH_US,
             low_us=DEFAULT_LOW_US,
             step_time=0.5,
@@ -43,16 +43,16 @@ class ObstacleDemoTests(unittest.TestCase):
         controller.pulse.assert_not_called()
         speech.say.assert_not_called()
 
-        # Blocked -> immediately starts alternating 2(2000) -> 2(1000) -> 3(2000) -> 3(1000) -> 2(2000).
+        # Blocked -> immediately starts alternating 3(2000) -> 3(1000) -> 2(2000) -> 2(1000) -> 3(2000).
         for stamp in (1.0, 1.2, 1.5, 2.0, 2.5, 3.0):
             self.assertTrue(demo.handle_reading(stamp, 15.0))
 
         self.assertEqual([call.args for call in controller.pulse.call_args_list], [
-            (2, 2000),
-            (2, 1000),
             (3, 2000),
             (3, 1000),
             (2, 2000),
+            (2, 1000),
+            (3, 2000),
         ])
         speech.say.assert_called_once_with(DEFAULT_MESSAGE)
 
@@ -63,7 +63,7 @@ class ObstacleDemoTests(unittest.TestCase):
         # Two consecutive clear readings stop both feet immediately.
         self.assertTrue(demo.handle_reading(6.0, 60.0))
         self.assertFalse(demo.handle_reading(6.2, 65.0))
-        self.assertEqual([call.args[0] for call in controller.off.call_args_list][-2:], [2, 3])
+        self.assertEqual([call.args[0] for call in controller.off.call_args_list][-2:], [3, 2])
 
     def test_consecutive_no_echo_timeouts_stop_servos_safely(self):
         demo, controller, _ = self.make_demo()
@@ -71,7 +71,7 @@ class ObstacleDemoTests(unittest.TestCase):
         self.assertTrue(demo.handle_reading(0.2, None))
         self.assertTrue(demo.handle_reading(0.4, None))
         self.assertFalse(demo.handle_reading(0.6, None))
-        self.assertEqual([call.args[0] for call in controller.off.call_args_list][-2:], [2, 3])
+        self.assertEqual([call.args[0] for call in controller.off.call_args_list][-2:], [3, 2])
 
     def test_does_not_overlap_active_speech(self):
         demo, _, speech = self.make_demo()

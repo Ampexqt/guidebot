@@ -145,7 +145,7 @@ def render(session, now):
         button((119, 282, 230, 318), 'Motors', 'motors')
     elif session.page == 'motors':
         draw.text((120, 12), 'Motor test', anchor='mt', font=font, fill='white')
-        for i, label in enumerate(('Left hand', 'Right hand', 'Left foot', 'Right foot')):
+        for i, label in enumerate(('Right hand', 'Left hand', 'Right foot', 'Left foot')):
             button((10, 44 + i * 49, 230, 89 + i * 49), f'{i}: {label}', f'motor:{i}',
                    session.motion is not None and not session.motion.active)
         draw.text((120, 250), 'Motors disabled' if session.motion is None else 'One motor at a time',

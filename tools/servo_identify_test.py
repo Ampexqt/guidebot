@@ -22,10 +22,10 @@ from guidebot.robot_devices import Speech, maximize_alsa_volume
 from tools.servo_sequence_test import PCA9685
 
 CHANNELS = (
-    (0, 'Left hand'),
-    (1, 'Right hand'),
-    (2, 'Left foot'),
-    (3, 'Right foot'),
+    (0, 'Right hand'),
+    (1, 'Left hand'),
+    (2, 'Right foot'),
+    (3, 'Left foot'),
 )
 SWEEP_US = (2000, 1000, 2000, 1000, 1500)
 DEFAULT_AUDIO = 'plughw:CARD=CD002AUDIO,DEV=0'

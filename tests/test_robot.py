@@ -224,7 +224,7 @@ class DeviceTests(unittest.TestCase):
             if not order or order[-1] != ch:
                 order.append(ch)
         self.assertEqual(order, [0, 3, 1, 2, 0])
-        # Hands keep full 2000 -> 1000 us wave; feet stay smoothly within 1390..1610 us.
+        # Hands keep full 2000 -> 1000 us wave; feet stay smoothly within 1220..1780 us (~50 deg).
         hand_0 = [p for ch, p in calls[:-1] if ch == 0]
         hand_1 = [p for ch, p in calls[:-1] if ch == 1]
         self.assertEqual(hand_0, [2000, 1000])
@@ -255,7 +255,7 @@ class DeviceTests(unittest.TestCase):
         # Hands (channels 0 and 1) must never be pulsed during feet-only object reaction.
         pulsed_channels = {ch for ch, _ in calls}
         self.assertEqual(pulsed_channels, {2, 3})
-        # Verify smooth 20-deg centered ramp (1500 -> 1610 -> 1390 -> 1500 us) on each foot.
+        # Verify smooth 50-deg centered ramp (1500 -> 1780 -> 1220 -> 1500 us) on each foot.
         foot_2 = [p for ch, p in calls[:-1] if ch == 2]
         foot_3 = [p for ch, p in calls[:-1] if ch == 3]
         for foot_pulses in (foot_2, foot_3):
@@ -267,6 +267,21 @@ class DeviceTests(unittest.TestCase):
         # Channel 2 turned off before switching to channel 3, and channel 3 before wrapping to 2.
         self.assertEqual([c.args[0] for c in controller.off.call_args_list], [2, 3])
         motion.stop()
+
+    def test_stop_mid_sweep_returns_foot_smoothly_to_straight_center(self):
+        controller = Mock()
+        now = [0.0]
+        motion = BenchMotion(controller, lambda: now[0], sleep=lambda _: None)
+        motion.start_feet_routine()
+        # Advance partway into Right foot (Ch 2) sweep away from 1500 us straight.
+        for _ in range(6):
+            motion.update()
+            now[0] = motion.deadline
+        self.assertNotEqual(controller.pulse.call_args_list[-1].args[1], FOOT_CENTER_US)
+        motion.stop()
+        # Final pulse before turning channels off must be default straight (1500 us) on Ch 2.
+        self.assertEqual(controller.pulse.call_args_list[-1].args, (2, FOOT_CENTER_US))
+        self.assertEqual([c.args[0] for c in controller.off.call_args_list][-4:], [0, 1, 2, 3])
 
     def test_failed_player_launch_terminates_synthesizer(self):
         source = Mock()

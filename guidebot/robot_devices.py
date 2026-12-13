@@ -91,20 +91,24 @@ class Speech:
 
 WALK_STEP_SECONDS = 0.35
 FOOT_CENTER_US = 1500
-FOOT_MIN_US = 1390   # ~80 deg (-10 deg from neutral)
-FOOT_MAX_US = 1610   # ~100 deg (+10 deg from neutral)
-FOOT_STEP_US = 22    # ~2 deg per micro-step for smooth gliding motion
-FOOT_STEP_SECONDS = 0.05  # 50 ms per micro-step (~1.05 s smooth 20-deg cycle)
+FOOT_MIN_US = 1220        # ~65 deg (-25 deg from straight)
+FOOT_MAX_US = 1780        # ~115 deg (+25 deg from straight; 50-deg total swing)
+FOOT_STEP_US = 28         # ~2.5 deg per micro-step for smooth gliding motion
+FOOT_STEP_SECONDS = 0.04  # 40 ms per micro-step (~1.75 s smooth 50-deg cycle)
+FOOT_SETTLE_SECONDS = 0.15  # Hold briefly at 1500 us straight before disabling
+FOOT_CHANNELS = (2, 3)
 
 
 def _smooth_foot_steps(channel):
-    """Build a smooth 20-degree centered ramp (1500 -> 1610 -> 1390 -> 1500 us)."""
+    """Build a smooth 50-degree centered ramp returning to straight (1500 -> 1780 -> 1220 -> 1500 us)."""
     pulses = (
         list(range(FOOT_CENTER_US, FOOT_MAX_US + 1, FOOT_STEP_US))
         + list(range(FOOT_MAX_US - FOOT_STEP_US, FOOT_MIN_US - 1, -FOOT_STEP_US))
         + list(range(FOOT_MIN_US + FOOT_STEP_US, FOOT_CENTER_US + 1, FOOT_STEP_US))
     )
-    return tuple((channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in pulses)
+    steps = [(channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in pulses[:-1]]
+    steps.append((channel, pulses[-1], FOOT_SETTLE_SECONDS))
+    return tuple(steps)
 
 
 WALK_ROUTINE = (
@@ -123,14 +127,33 @@ FEET_ROUTINE = (
 
 class BenchMotion:
     """Nonblocking servo motion: single-channel tests, feet-only reaction (2 & 3), or 4-limb gait."""
-    def __init__(self, controller, clock=time.monotonic):
-        self.controller, self.clock = controller, clock
+    def __init__(self, controller, clock=time.monotonic, sleep=time.sleep):
+        self.controller, self.clock, self.sleep = controller, clock, sleep
         self.channel = None
         self.routine_active = False
         self._routine = WALK_ROUTINE
         self.index = 0
         self.deadline = 0
         self._active_channel = None
+        self._active_pulse = None
+
+    def _return_active_foot_straight(self):
+        """Smoothly glide an active foot servo back to default straight (1500 us) before disabling."""
+        ch = self._active_channel
+        current = self._active_pulse
+        if ch not in FOOT_CHANNELS or current is None or current == FOOT_CENTER_US:
+            return
+        step = FOOT_STEP_US if current < FOOT_CENTER_US else -FOOT_STEP_US
+        pos = current
+        while pos != FOOT_CENTER_US:
+            next_pos = pos + step
+            if (step > 0 and next_pos >= FOOT_CENTER_US) or (step < 0 and next_pos <= FOOT_CENTER_US):
+                pos = FOOT_CENTER_US
+            else:
+                pos = next_pos
+            self.controller.pulse(ch, pos)
+            self.sleep(FOOT_SETTLE_SECONDS if pos == FOOT_CENTER_US else FOOT_STEP_SECONDS)
+        self._active_pulse = FOOT_CENTER_US
 
     @property
     def active(self):
@@ -163,14 +186,19 @@ class BenchMotion:
         self.deadline = self.clock()
 
     def stop(self):
-        """Immediately stop any single-channel or routine motion and disable channels 0-3."""
+        """Return any active foot to default straight (1500 us), then disable channels 0-3."""
         was_active = self.active
-        self.channel = None
-        self.routine_active = False
-        self._active_channel = None
-        if was_active:
-            for ch in range(4):
-                self.controller.off(ch)
+        try:
+            if was_active:
+                self._return_active_foot_straight()
+        finally:
+            self.channel = None
+            self.routine_active = False
+            self._active_channel = None
+            self._active_pulse = None
+            if was_active:
+                for ch in range(4):
+                    self.controller.off(ch)
 
     def update(self):
         if not self.active or self.clock() < self.deadline:
@@ -187,22 +215,34 @@ class BenchMotion:
                 self.controller.off(self._active_channel)
             self.controller.pulse(channel, pulse_us)
             self._active_channel = channel
+            self._active_pulse = pulse_us
             self.index = (self.index + 1) % len(self._routine)
             self.deadline = self.clock() + step_seconds
             return
         if self.index == len(PULSES_US):
             self.controller.off(self.channel)
             self.channel = None
+            self._active_channel = None
+            self._active_pulse = None
             return
         self.controller.pulse(self.channel, PULSES_US[self.index])
+        self._active_channel = self.channel
+        self._active_pulse = PULSES_US[self.index]
         self.index += 1
         self.deadline = self.clock() + 1
 
     def close(self):
-        self.channel = None
-        self.routine_active = False
-        self._active_channel = None
-        self.controller.off_all()
+        try:
+            if self.active:
+                self._return_active_foot_straight()
+        except OSError:
+            pass
+        finally:
+            self.channel = None
+            self.routine_active = False
+            self._active_channel = None
+            self._active_pulse = None
+            self.controller.off_all()
 
 
 class ServoDevice(BenchMotion):

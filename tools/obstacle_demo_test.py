@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Presentation demo: continuous alternating feet stepping while blocked + 100% max speaker.
+"""Presentation demo: smooth calibrated backward feet stepping while blocked + 100% max speaker.
 
 Behavior:
 - While an object/wall is in front of the HC-SR04 ultrasonic sensor (< 35 cm):
-  * Feet servos (Channel 3 = Left foot, Channel 2 = Right foot) continuously alternate
-    full-stroke steps (2000 us <-> 1000 us, one foot at a time so peak current stays low
-    and 180-degree servos keep visibly stepping without ever parking in place).
+  * Feet servos (Channel 2 = Right foot: 900 -> 1450 -> 900 us,
+    Channel 3 = Left foot: 1150 -> 600 -> 1150 us) smoothly alternate
+    50-degree backward strides one foot at a time.
   * USB speaker speaks "There is something blocking the way." at 100% max volume
     (ALSA 100% unmuted + eSpeak amplitude 200), repeating every cooldown while blocked.
 - As soon as the path is clear (>= 40 cm, or consecutive open-space no-echo readings):
-  * Both feet servos immediately turn OFF (PWM disabled).
+  * The active foot smoothly returns to its calibrated straight position (900 / 1150 us)
+    and both feet servos turn OFF (PWM disabled).
 
 Run on the Orange Pi (stop guidebot.service first if enabled on boot):
     sudo systemctl stop guidebot 2>/dev/null; sudo python3 -m tools.obstacle_demo_test
@@ -26,34 +27,39 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guidebot.robot_devices import Speech, maximize_alsa_volume
+from guidebot.robot_devices import (
+    FOOT_BACKWARD_US,
+    FOOT_STEP_SECONDS,
+    FOOT_STEP_US,
+    FOOT_STRAIGHT_US,
+    Speech,
+    _smooth_foot_steps,
+    maximize_alsa_volume,
+)
 from tools.servo_sequence_test import PCA9685
 from tools.ultrasonic_test import TRIG, ECHO, measure
 
 DEFAULT_AUDIO = 'plughw:CARD=CD002AUDIO,DEV=0'
 DEFAULT_MESSAGE = 'There is something blocking the way.'
-DEFAULT_HIGH_US = 2000
-DEFAULT_LOW_US = 1000
-DEFAULT_STEP_TIME = 0.45
+DEFAULT_HIGH_US = FOOT_BACKWARD_US[2]
+DEFAULT_LOW_US = FOOT_STRAIGHT_US[2]
+DEFAULT_STEP_TIME = FOOT_STEP_SECONDS
 
 
 class ObstacleDemo:
-    """Continuously alternate feet servos while blocked; stop immediately when clear."""
+    """Smoothly alternate calibrated backward feet strides while blocked; return straight when clear."""
 
     def __init__(self, controller, speech, *, left_channel=3, right_channel=2,
-                 high_us=DEFAULT_HIGH_US, low_us=DEFAULT_LOW_US,
-                 step_time=DEFAULT_STEP_TIME, threshold_cm=35.0, clear_cm=40.0,
+                 high_us=None, low_us=None,
+                 step_time=None, threshold_cm=35.0, clear_cm=40.0,
                  cooldown=4.0, clear_confirm=2, timeout_clear=3,
-                 message=DEFAULT_MESSAGE, write=print):
+                 message=DEFAULT_MESSAGE, write=print, sleep=time.sleep):
         if left_channel == right_channel or left_channel not in range(4) or right_channel not in range(4):
             raise ValueError('Feet channels must be two distinct channels from 0 to 3.')
         self.controller = controller
         self.speech = speech
         self.left_channel = left_channel
         self.right_channel = right_channel
-        self.high_us = high_us
-        self.low_us = low_us
-        self.step_time = step_time
         self.threshold_cm = threshold_cm
         self.clear_cm = max(clear_cm, threshold_cm)
         self.cooldown = cooldown
@@ -61,6 +67,7 @@ class ObstacleDemo:
         self.timeout_clear = max(1, timeout_clear)
         self.message = message
         self.write = write
+        self.sleep = sleep
         self.motors_running = False
         self.last_speech = -math.inf
         self.clear_streak = 0
@@ -68,39 +75,82 @@ class ObstacleDemo:
         self._phase = 0
         self._next_phase_at = -math.inf
         self._active_channel = None
-        self._phases = (
-            (self.left_channel, self.high_us),
-            (self.left_channel, self.low_us),
-            (self.right_channel, self.high_us),
-            (self.right_channel, self.low_us),
-        )
+        self._active_pulse = None
+
+        # Use calibrated smooth backward strides by default; preserve custom high/low/step overrides.
+        if high_us is None and low_us is None and step_time is None and {left_channel, right_channel} == {2, 3}:
+            self._straight_by_channel = dict(FOOT_STRAIGHT_US)
+            self._phases = (
+                *_smooth_foot_steps(self.right_channel, FOOT_BACKWARD_US[self.right_channel]),
+                *_smooth_foot_steps(self.left_channel, FOOT_BACKWARD_US[self.left_channel]),
+            )
+        else:
+            hi = DEFAULT_HIGH_US if high_us is None else high_us
+            lo = DEFAULT_LOW_US if low_us is None else low_us
+            dt = DEFAULT_STEP_TIME if step_time is None else step_time
+            self._straight_by_channel = {left_channel: lo, right_channel: lo}
+            self._phases = (
+                (self.left_channel, hi, dt),
+                (self.left_channel, lo, dt),
+                (self.right_channel, hi, dt),
+                (self.right_channel, lo, dt),
+            )
+
+    def update_motion(self, now):
+        """Advance smooth foot micro-steps between ultrasonic samples while blocked."""
+        if self.motors_running:
+            self._advance_step(now)
 
     def _advance_step(self, now):
-        """Drive the next alternating foot pulse whenever the phase timer expires."""
+        """Drive the next alternating smooth foot pulse whenever the phase timer expires."""
         if not self.motors_running:
             self.motors_running = True
             self._phase = 0
             self._next_phase_at = now
         if now < self._next_phase_at:
             return
-        channel, pulse_us = self._phases[self._phase]
+        channel, pulse_us, step_seconds = self._phases[self._phase]
         other = self.right_channel if channel == self.left_channel else self.left_channel
         if self._active_channel is not None and self._active_channel != channel:
             self.controller.off(other)
         self.controller.pulse(channel, pulse_us)
         self._active_channel = channel
+        self._active_pulse = pulse_us
         self._phase = (self._phase + 1) % len(self._phases)
-        self._next_phase_at = now + self.step_time
+        self._next_phase_at = now + step_seconds
+
+    def _return_active_foot_straight(self):
+        ch = self._active_channel
+        current = self._active_pulse
+        if ch is None or current is None or ch not in self._straight_by_channel:
+            return
+        target = self._straight_by_channel[ch]
+        if current == target:
+            return
+        step = FOOT_STEP_US if current < target else -FOOT_STEP_US
+        pos = current
+        while pos != target:
+            next_pos = pos + step
+            if (step > 0 and next_pos >= target) or (step < 0 and next_pos <= target):
+                pos = target
+            else:
+                pos = next_pos
+            self.controller.pulse(ch, pos)
+            self.sleep(FOOT_STEP_SECONDS)
+        self._active_pulse = target
 
     def stop_motors(self):
         was_running = self.motors_running
+        if was_running:
+            self._return_active_foot_straight()
         self.motors_running = False
         self._active_channel = None
+        self._active_pulse = None
         self._next_phase_at = -math.inf
         self.controller.off(self.left_channel)
         self.controller.off(self.right_channel)
         if was_running:
-            self.write(f'  -> Path CLEAR: feet servos {self.left_channel} & {self.right_channel} STOPPED.')
+            self.write(f'  -> Path CLEAR: feet servos {self.left_channel} & {self.right_channel} returned straight & STOPPED.')
 
     def _maybe_speak(self, now):
         if self.speech.active:
@@ -132,8 +182,7 @@ class ObstacleDemo:
             if not self.motors_running:
                 self.write(
                     f'BLOCKED at {distance_cm:.1f} cm (< {self.threshold_cm:g} cm)! '
-                    f'Stepping feet {self.left_channel} & {self.right_channel} '
-                    f'({self.high_us} <-> {self.low_us} us)...'
+                    f'Stepping feet {self.right_channel} & {self.left_channel} smoothly backward...'
                 )
             self._advance_step(now)
             self._maybe_speak(now)
@@ -165,12 +214,12 @@ def main(argv=None):
                         help='PCA9685 channel for left foot servo (default: 3).')
     parser.add_argument('--right-foot', type=int, default=2, choices=range(4),
                         help='PCA9685 channel for right foot servo (default: 2).')
-    parser.add_argument('--high-us', type=int, default=DEFAULT_HIGH_US,
-                        help=f'High stride pulse width in us (default: {DEFAULT_HIGH_US}).')
-    parser.add_argument('--low-us', type=int, default=DEFAULT_LOW_US,
-                        help=f'Low stride pulse width in us (default: {DEFAULT_LOW_US}).')
-    parser.add_argument('--step-time', type=float, default=DEFAULT_STEP_TIME,
-                        help=f'Seconds per half-step stride (default: {DEFAULT_STEP_TIME}).')
+    parser.add_argument('--high-us', type=int, default=None,
+                        help='Optional custom high pulse width in us (default: calibrated smooth backward).')
+    parser.add_argument('--low-us', type=int, default=None,
+                        help='Optional custom low pulse width in us (default: calibrated straight).')
+    parser.add_argument('--step-time', type=float, default=None,
+                        help='Optional custom seconds per stride step (default: smooth 35 ms micro-steps).')
     parser.add_argument('--threshold', type=float, default=35.0,
                         help='Trigger distance in cm (default: 35).')
     parser.add_argument('--clear', type=float, default=40.0,
@@ -191,11 +240,13 @@ def main(argv=None):
 
     if args.left_foot == args.right_foot:
         parser.error('--left-foot and --right-foot must be different channels.')
-    if not 500 <= args.high_us <= 2500 or not 500 <= args.low_us <= 2500:
-        parser.error('--high-us and --low-us must be between 500 and 2500.')
+    if args.high_us is not None and not 500 <= args.high_us <= 2500:
+        parser.error('--high-us must be between 500 and 2500.')
+    if args.low_us is not None and not 500 <= args.low_us <= 2500:
+        parser.error('--low-us must be between 500 and 2500.')
     if not 2 <= args.threshold <= 400 or not 2 <= args.clear <= 400:
         parser.error('--threshold and --clear must be between 2 and 400 cm.')
-    if args.step_time <= 0 or args.cooldown < 0 or args.interval < 0.06:
+    if (args.step_time is not None and args.step_time <= 0) or args.cooldown < 0 or args.interval < 0.06:
         parser.error('--step-time must be > 0, --cooldown >= 0, and --interval >= 0.06 s.')
 
     old_sigterm = signal.signal(signal.SIGTERM, _stop_signal)
@@ -237,15 +288,14 @@ def main(argv=None):
             message=args.message,
         )
 
-        print('=== GuideBot Continuous Alternating Feet Obstacle Demo ===', flush=True)
+        print('=== GuideBot Smooth Backward Feet Obstacle Demo ===', flush=True)
         print(
-            f'Feet servos : Channel {args.left_foot} & Channel {args.right_foot} '
-            f'(alternating {args.high_us} <-> {args.low_us} us every {args.step_time:g}s while blocked)',
+            f'Feet servos : Ch {args.right_foot} (900->1450->900 us) & Ch {args.left_foot} (1150->600->1150 us) smooth 50-deg backward',
             flush=True,
         )
         print(f'Ultrasonic  : Step < {args.threshold:g} cm | Stop >= {max(args.clear, args.threshold):g} cm', flush=True)
         print(f'Speaker     : {args.audio_device} (ALSA 100% + amplitude {args.speech_amplitude})', flush=True)
-        print('Hold an object in front -> feet step continuously & speaker warns. Remove object -> stops. Ctrl+C quits.\n', flush=True)
+        print('Hold an object in front -> feet step smoothly backward & speaker warns. Remove object -> returns straight & stops. Ctrl+C quits.\n', flush=True)
 
         if not args.no_startup_speech:
             speech.say('Guide Bot obstacle test ready.')
@@ -254,21 +304,26 @@ def main(argv=None):
                                  config=config, event_buffer_size=16) as request:
             try:
                 time.sleep(0.1)
+                next_sensor_at = 0.0
                 while True:
-                    try:
-                        cm = measure(request, Value.INACTIVE, Value.ACTIVE,
-                                     gpiod.EdgeEvent.Type.RISING_EDGE,
-                                     gpiod.EdgeEvent.Type.FALLING_EDGE)
-                    except (TimeoutError, ValueError) as error:
-                        demo.handle_reading(time.monotonic(), None)
-                        print(f'Ultrasonic: open/no echo ({error})', flush=True)
-                        time.sleep(args.interval)
-                        continue
+                    now = time.monotonic()
+                    if now >= next_sensor_at:
+                        next_sensor_at = now + args.interval
+                        try:
+                            cm = measure(request, Value.INACTIVE, Value.ACTIVE,
+                                         gpiod.EdgeEvent.Type.RISING_EDGE,
+                                         gpiod.EdgeEvent.Type.FALLING_EDGE)
+                        except (TimeoutError, ValueError) as error:
+                            demo.handle_reading(time.monotonic(), None)
+                            print(f'Ultrasonic: open/no echo ({error})', flush=True)
+                            continue
 
-                    running = demo.handle_reading(time.monotonic(), cm)
-                    state = f'BLOCKED - STEPPING ({args.high_us}<->{args.low_us} us)' if running else 'CLEAR - STOPPED'
-                    print(f'Distance: {cm:5.1f} cm [{state}]', flush=True)
-                    time.sleep(args.interval)
+                        running = demo.handle_reading(time.monotonic(), cm)
+                        state = 'BLOCKED - STEPPING BACKWARD' if running else 'CLEAR - STOPPED'
+                        print(f'Distance: {cm:5.1f} cm [{state}]', flush=True)
+                    else:
+                        demo.update_motion(now)
+                    time.sleep(0.02)
             finally:
                 request.set_value(TRIG, Value.INACTIVE)
         return 0

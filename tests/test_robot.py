@@ -12,6 +12,7 @@ from guidebot.robot import RobotSession, load_calibration, CALIBRATION, main, hi
 from guidebot.robot_devices import (
     BenchMotion,
     FEET_ROUTINE,
+    FOOT_BACKWARD_US,
     FOOT_FORWARD_US,
     FOOT_STEP_US,
     FOOT_STRAIGHT_US,
@@ -256,15 +257,15 @@ class DeviceTests(unittest.TestCase):
         # Hands (channels 0 and 1) must never be pulsed during feet-only object reaction.
         pulsed_channels = {ch for ch, _ in calls}
         self.assertEqual(pulsed_channels, {2, 3})
-        # Verify smooth calibrated 50-deg forward stride (Ch2: 900->1450->900, Ch3: 1150->600->1150).
+        # Verify smooth calibrated 50-deg backward stride on obstacle detection (Ch2: 900->1450->900, Ch3: 1150->600->1150).
         for foot_ch in (2, 3):
             foot_pulses = [p for ch, p in calls[:-1] if ch == foot_ch]
             straight = FOOT_STRAIGHT_US[foot_ch]
-            forward = FOOT_FORWARD_US[foot_ch]
+            backward = FOOT_BACKWARD_US[foot_ch]
             self.assertEqual(foot_pulses[0], straight)
             self.assertEqual(foot_pulses[-1], straight)
-            self.assertEqual(min(foot_pulses), min(straight, forward))
-            self.assertEqual(max(foot_pulses), max(straight, forward))
+            self.assertEqual(min(foot_pulses), min(straight, backward))
+            self.assertEqual(max(foot_pulses), max(straight, backward))
             self.assertTrue(all(abs(b - a) <= FOOT_STEP_US for a, b in zip(foot_pulses, foot_pulses[1:])))
         # Channel 2 turned off before switching to channel 3, and channel 3 before wrapping to 2.
         self.assertEqual([c.args[0] for c in controller.off.call_args_list], [2, 3])

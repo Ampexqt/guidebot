@@ -91,25 +91,26 @@ class Speech:
 
 WALK_STEP_SECONDS = 0.35
 # Physically calibrated foot positions (Orange Pi One + SG90 mirrored hip mounts):
-#   Ch 2 (Right foot): 900 us = straight, +550 us -> 1450 us (~50 deg forward)
-#   Ch 3 (Left foot) : 1150 us = straight, -550 us -> 600 us (~50 deg forward)
+#   Straight neutral : Ch 2 (Right foot) = 900 us,  Ch 3 (Left foot) = 1150 us
+#   Backward (object): Ch 2 = 1450 us (+550 us ~50 deg), Ch 3 = 600 us (-550 us ~50 deg)
+#   Forward  (walk)  : Ch 2 = 500 us (-400 us ~36 deg),  Ch 3 = 1550 us (+400 us ~36 deg)
 FOOT_STRAIGHT_US = {2: 900, 3: 1150}
-FOOT_FORWARD_US = {2: 1450, 3: 600}
+FOOT_BACKWARD_US = {2: 1450, 3: 600}
+FOOT_FORWARD_US = {2: 500, 3: 1550}
 FOOT_STEP_US = 25          # ~2.25 deg per micro-step for smooth gliding motion
-FOOT_STEP_SECONDS = 0.035  # 35 ms per micro-step (~1.8 s smooth forward-and-back stride)
-FOOT_PEAK_SECONDS = 0.10   # Brief hold at forward stride peak
+FOOT_STEP_SECONDS = 0.035  # 35 ms per micro-step
+FOOT_PEAK_SECONDS = 0.10   # Brief hold at stride peak
 FOOT_SETTLE_SECONDS = 0.15 # Hold briefly at calibrated straight position before disabling
 FOOT_CHANNELS = (2, 3)
 
 
-def _smooth_foot_steps(channel):
-    """Build a smooth 50-degree forward stride (straight -> forward -> straight)."""
+def _smooth_foot_steps(channel, target_us):
+    """Build a smooth stride (straight -> target_us -> straight)."""
     straight = FOOT_STRAIGHT_US[channel]
-    forward = FOOT_FORWARD_US[channel]
-    step = FOOT_STEP_US if forward >= straight else -FOOT_STEP_US
-    outbound = list(range(straight, forward + (1 if step > 0 else -1), step))
-    if outbound[-1] != forward:
-        outbound.append(forward)
+    step = FOOT_STEP_US if target_us >= straight else -FOOT_STEP_US
+    outbound = list(range(straight, target_us + (1 if step > 0 else -1), step))
+    if outbound[-1] != target_us:
+        outbound.append(target_us)
     inbound = list(reversed(outbound[:-1]))
     steps = [(channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in outbound[:-1]]
     steps.append((channel, outbound[-1], FOOT_PEAK_SECONDS))
@@ -119,16 +120,16 @@ def _smooth_foot_steps(channel):
 
 
 WALK_ROUTINE = (
-    (0, 2000, WALK_STEP_SECONDS),  # Right hand forward
-    (0, 1000, WALK_STEP_SECONDS),  # Right hand return
-    *_smooth_foot_steps(3),        # Left foot smooth 20-deg step (opposite limb)
-    (1, 2000, WALK_STEP_SECONDS),  # Left hand forward
-    (1, 1000, WALK_STEP_SECONDS),  # Left hand return
-    *_smooth_foot_steps(2),        # Right foot smooth 20-deg step (opposite limb)
+    (0, 2000, WALK_STEP_SECONDS),                   # Right hand forward
+    (0, 1000, WALK_STEP_SECONDS),                   # Right hand return
+    *_smooth_foot_steps(3, FOOT_FORWARD_US[3]),     # Left foot smooth forward step
+    (1, 2000, WALK_STEP_SECONDS),                   # Left hand forward
+    (1, 1000, WALK_STEP_SECONDS),                   # Left hand return
+    *_smooth_foot_steps(2, FOOT_FORWARD_US[2]),     # Right foot smooth forward step
 )
 FEET_ROUTINE = (
-    *_smooth_foot_steps(2),        # Right foot smooth 20-deg step
-    *_smooth_foot_steps(3),        # Left foot smooth 20-deg step
+    *_smooth_foot_steps(2, FOOT_BACKWARD_US[2]),    # Right foot smooth 50-deg backward step
+    *_smooth_foot_steps(3, FOOT_BACKWARD_US[3]),    # Left foot smooth 50-deg backward step
 )
 
 

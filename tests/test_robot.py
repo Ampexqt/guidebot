@@ -9,7 +9,17 @@ from unittest.mock import Mock, patch
 
 from guidebot.database import CampusDatabase, DEFAULT_DATABASE
 from guidebot.robot import RobotSession, load_calibration, CALIBRATION, main, hit
-from guidebot.robot_devices import BenchMotion, Speech, RangeSensor
+from guidebot.robot_devices import (
+    BenchMotion,
+    FEET_ROUTINE,
+    FOOT_CENTER_US,
+    FOOT_MAX_US,
+    FOOT_MIN_US,
+    FOOT_STEP_US,
+    RangeSensor,
+    Speech,
+    WALK_ROUTINE,
+)
 
 
 class RobotTests(unittest.TestCase):
@@ -203,17 +213,29 @@ class DeviceTests(unittest.TestCase):
         motion.start_routine()
         self.assertTrue(motion.active)
         self.assertTrue(motion.routine_active)
-        # Advance across 9 steps (full 8-step 1-at-a-time cycle + wrap to step 0).
-        for step in range(9):
-            now[0] = step * 0.40
+        # Advance across a full 4-limb cycle + wrap back to channel 0.
+        for _ in range(len(WALK_ROUTINE) + 1):
             motion.update()
-        self.assertEqual([c.args for c in controller.pulse.call_args_list], [
-            (0, 2000), (0, 1000),
-            (3, 2000), (3, 1000),
-            (1, 2000), (1, 1000),
-            (2, 2000), (2, 1000),
-            (0, 2000),
-        ])
+            now[0] = motion.deadline
+        calls = [c.args for c in controller.pulse.call_args_list]
+        # Verify limb switch order: 0 -> 3 -> 1 -> 2 -> 0.
+        order = []
+        for ch, _ in calls:
+            if not order or order[-1] != ch:
+                order.append(ch)
+        self.assertEqual(order, [0, 3, 1, 2, 0])
+        # Hands keep full 2000 -> 1000 us wave; feet stay smoothly within 1390..1610 us.
+        hand_0 = [p for ch, p in calls[:-1] if ch == 0]
+        hand_1 = [p for ch, p in calls[:-1] if ch == 1]
+        self.assertEqual(hand_0, [2000, 1000])
+        self.assertEqual(hand_1, [2000, 1000])
+        for foot_ch in (2, 3):
+            foot_pulses = [p for ch, p in calls if ch == foot_ch]
+            self.assertEqual(foot_pulses[0], FOOT_CENTER_US)
+            self.assertEqual(foot_pulses[-1], FOOT_CENTER_US)
+            self.assertEqual(min(foot_pulses), FOOT_MIN_US)
+            self.assertEqual(max(foot_pulses), FOOT_MAX_US)
+            self.assertTrue(all(abs(b - a) <= FOOT_STEP_US for a, b in zip(foot_pulses, foot_pulses[1:])))
         # Each limb was disabled before switching to the next limb.
         self.assertEqual([c.args[0] for c in controller.off.call_args_list], [0, 3, 1, 2])
         motion.stop()
@@ -226,17 +248,24 @@ class DeviceTests(unittest.TestCase):
         now = [0.0]
         motion = BenchMotion(controller, lambda: now[0])
         motion.start_feet_routine()
-        for step in range(5):
-            now[0] = step * 0.40
+        for _ in range(len(FEET_ROUTINE) + 1):
             motion.update()
-        self.assertEqual([c.args for c in controller.pulse.call_args_list], [
-            (2, 2000), (2, 1000),
-            (3, 2000), (3, 1000),
-            (2, 2000),
-        ])
+            now[0] = motion.deadline
+        calls = [c.args for c in controller.pulse.call_args_list]
         # Hands (channels 0 and 1) must never be pulsed during feet-only object reaction.
-        pulsed_channels = {c.args[0] for c in controller.pulse.call_args_list}
+        pulsed_channels = {ch for ch, _ in calls}
         self.assertEqual(pulsed_channels, {2, 3})
+        # Verify smooth 20-deg centered ramp (1500 -> 1610 -> 1390 -> 1500 us) on each foot.
+        foot_2 = [p for ch, p in calls[:-1] if ch == 2]
+        foot_3 = [p for ch, p in calls[:-1] if ch == 3]
+        for foot_pulses in (foot_2, foot_3):
+            self.assertEqual(foot_pulses[0], FOOT_CENTER_US)
+            self.assertEqual(foot_pulses[-1], FOOT_CENTER_US)
+            self.assertEqual(min(foot_pulses), FOOT_MIN_US)
+            self.assertEqual(max(foot_pulses), FOOT_MAX_US)
+            self.assertTrue(all(abs(b - a) <= FOOT_STEP_US for a, b in zip(foot_pulses, foot_pulses[1:])))
+        # Channel 2 turned off before switching to channel 3, and channel 3 before wrapping to 2.
+        self.assertEqual([c.args[0] for c in controller.off.call_args_list], [2, 3])
         motion.stop()
 
     def test_failed_player_launch_terminates_synthesizer(self):

@@ -90,21 +90,34 @@ class Speech:
 
 
 WALK_STEP_SECONDS = 0.35
+FOOT_CENTER_US = 1500
+FOOT_MIN_US = 1390   # ~80 deg (-10 deg from neutral)
+FOOT_MAX_US = 1610   # ~100 deg (+10 deg from neutral)
+FOOT_STEP_US = 22    # ~2 deg per micro-step for smooth gliding motion
+FOOT_STEP_SECONDS = 0.05  # 50 ms per micro-step (~1.05 s smooth 20-deg cycle)
+
+
+def _smooth_foot_steps(channel):
+    """Build a smooth 20-degree centered ramp (1500 -> 1610 -> 1390 -> 1500 us)."""
+    pulses = (
+        list(range(FOOT_CENTER_US, FOOT_MAX_US + 1, FOOT_STEP_US))
+        + list(range(FOOT_MAX_US - FOOT_STEP_US, FOOT_MIN_US - 1, -FOOT_STEP_US))
+        + list(range(FOOT_MIN_US + FOOT_STEP_US, FOOT_CENTER_US + 1, FOOT_STEP_US))
+    )
+    return tuple((channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in pulses)
+
+
 WALK_ROUTINE = (
-    (0, 2000),  # Right hand forward
-    (0, 1000),  # Right hand return
-    (3, 2000),  # Left foot step (opposite limb)
-    (3, 1000),  # Left foot return
-    (1, 2000),  # Left hand forward
-    (1, 1000),  # Left hand return
-    (2, 2000),  # Right foot step (opposite limb)
-    (2, 1000),  # Right foot return
+    (0, 2000, WALK_STEP_SECONDS),  # Right hand forward
+    (0, 1000, WALK_STEP_SECONDS),  # Right hand return
+    *_smooth_foot_steps(3),        # Left foot smooth 20-deg step (opposite limb)
+    (1, 2000, WALK_STEP_SECONDS),  # Left hand forward
+    (1, 1000, WALK_STEP_SECONDS),  # Left hand return
+    *_smooth_foot_steps(2),        # Right foot smooth 20-deg step (opposite limb)
 )
 FEET_ROUTINE = (
-    (2, 2000),  # Right foot step
-    (2, 1000),  # Right foot return
-    (3, 2000),  # Left foot step
-    (3, 1000),  # Left foot return
+    *_smooth_foot_steps(2),        # Right foot smooth 20-deg step
+    *_smooth_foot_steps(3),        # Left foot smooth 20-deg step
 )
 
 
@@ -163,14 +176,19 @@ class BenchMotion:
         if not self.active or self.clock() < self.deadline:
             return
         if self.routine_active:
-            channel, pulse_us = self._routine[self.index]
+            step = self._routine[self.index]
+            if len(step) == 3:
+                channel, pulse_us, step_seconds = step
+            else:
+                channel, pulse_us = step
+                step_seconds = WALK_STEP_SECONDS
             # Strictly disable previous limb before energizing next limb to prevent voltage dips.
             if self._active_channel is not None and self._active_channel != channel:
                 self.controller.off(self._active_channel)
             self.controller.pulse(channel, pulse_us)
             self._active_channel = channel
             self.index = (self.index + 1) % len(self._routine)
-            self.deadline = self.clock() + WALK_STEP_SECONDS
+            self.deadline = self.clock() + step_seconds
             return
         if self.index == len(PULSES_US):
             self.controller.off(self.channel)

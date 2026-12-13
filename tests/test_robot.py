@@ -12,10 +12,9 @@ from guidebot.robot import RobotSession, load_calibration, CALIBRATION, main, hi
 from guidebot.robot_devices import (
     BenchMotion,
     FEET_ROUTINE,
-    FOOT_CENTER_US,
-    FOOT_MAX_US,
-    FOOT_MIN_US,
+    FOOT_FORWARD_US,
     FOOT_STEP_US,
+    FOOT_STRAIGHT_US,
     RangeSensor,
     Speech,
     WALK_ROUTINE,
@@ -224,17 +223,19 @@ class DeviceTests(unittest.TestCase):
             if not order or order[-1] != ch:
                 order.append(ch)
         self.assertEqual(order, [0, 3, 1, 2, 0])
-        # Hands keep full 2000 -> 1000 us wave; feet stay smoothly within 1220..1780 us (~50 deg).
+        # Hands keep full 2000 -> 1000 us wave; feet smoothly step straight -> forward -> straight.
         hand_0 = [p for ch, p in calls[:-1] if ch == 0]
         hand_1 = [p for ch, p in calls[:-1] if ch == 1]
         self.assertEqual(hand_0, [2000, 1000])
         self.assertEqual(hand_1, [2000, 1000])
         for foot_ch in (2, 3):
             foot_pulses = [p for ch, p in calls if ch == foot_ch]
-            self.assertEqual(foot_pulses[0], FOOT_CENTER_US)
-            self.assertEqual(foot_pulses[-1], FOOT_CENTER_US)
-            self.assertEqual(min(foot_pulses), FOOT_MIN_US)
-            self.assertEqual(max(foot_pulses), FOOT_MAX_US)
+            straight = FOOT_STRAIGHT_US[foot_ch]
+            forward = FOOT_FORWARD_US[foot_ch]
+            self.assertEqual(foot_pulses[0], straight)
+            self.assertEqual(foot_pulses[-1], straight)
+            self.assertEqual(min(foot_pulses), min(straight, forward))
+            self.assertEqual(max(foot_pulses), max(straight, forward))
             self.assertTrue(all(abs(b - a) <= FOOT_STEP_US for a, b in zip(foot_pulses, foot_pulses[1:])))
         # Each limb was disabled before switching to the next limb.
         self.assertEqual([c.args[0] for c in controller.off.call_args_list], [0, 3, 1, 2])
@@ -255,14 +256,15 @@ class DeviceTests(unittest.TestCase):
         # Hands (channels 0 and 1) must never be pulsed during feet-only object reaction.
         pulsed_channels = {ch for ch, _ in calls}
         self.assertEqual(pulsed_channels, {2, 3})
-        # Verify smooth 50-deg centered ramp (1500 -> 1780 -> 1220 -> 1500 us) on each foot.
-        foot_2 = [p for ch, p in calls[:-1] if ch == 2]
-        foot_3 = [p for ch, p in calls[:-1] if ch == 3]
-        for foot_pulses in (foot_2, foot_3):
-            self.assertEqual(foot_pulses[0], FOOT_CENTER_US)
-            self.assertEqual(foot_pulses[-1], FOOT_CENTER_US)
-            self.assertEqual(min(foot_pulses), FOOT_MIN_US)
-            self.assertEqual(max(foot_pulses), FOOT_MAX_US)
+        # Verify smooth calibrated 50-deg forward stride (Ch2: 900->1450->900, Ch3: 1150->600->1150).
+        for foot_ch in (2, 3):
+            foot_pulses = [p for ch, p in calls[:-1] if ch == foot_ch]
+            straight = FOOT_STRAIGHT_US[foot_ch]
+            forward = FOOT_FORWARD_US[foot_ch]
+            self.assertEqual(foot_pulses[0], straight)
+            self.assertEqual(foot_pulses[-1], straight)
+            self.assertEqual(min(foot_pulses), min(straight, forward))
+            self.assertEqual(max(foot_pulses), max(straight, forward))
             self.assertTrue(all(abs(b - a) <= FOOT_STEP_US for a, b in zip(foot_pulses, foot_pulses[1:])))
         # Channel 2 turned off before switching to channel 3, and channel 3 before wrapping to 2.
         self.assertEqual([c.args[0] for c in controller.off.call_args_list], [2, 3])
@@ -273,14 +275,14 @@ class DeviceTests(unittest.TestCase):
         now = [0.0]
         motion = BenchMotion(controller, lambda: now[0], sleep=lambda _: None)
         motion.start_feet_routine()
-        # Advance partway into Right foot (Ch 2) sweep away from 1500 us straight.
+        # Advance partway into Right foot (Ch 2) forward stride away from calibrated straight (900 us).
         for _ in range(6):
             motion.update()
             now[0] = motion.deadline
-        self.assertNotEqual(controller.pulse.call_args_list[-1].args[1], FOOT_CENTER_US)
+        self.assertNotEqual(controller.pulse.call_args_list[-1].args[1], FOOT_STRAIGHT_US[2])
         motion.stop()
-        # Final pulse before turning channels off must be default straight (1500 us) on Ch 2.
-        self.assertEqual(controller.pulse.call_args_list[-1].args, (2, FOOT_CENTER_US))
+        # Final pulse before turning channels off must be calibrated straight (900 us) on Ch 2.
+        self.assertEqual(controller.pulse.call_args_list[-1].args, (2, FOOT_STRAIGHT_US[2]))
         self.assertEqual([c.args[0] for c in controller.off.call_args_list][-4:], [0, 1, 2, 3])
 
     def test_failed_player_launch_terminates_synthesizer(self):

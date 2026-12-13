@@ -90,24 +90,31 @@ class Speech:
 
 
 WALK_STEP_SECONDS = 0.35
-FOOT_CENTER_US = 1500
-FOOT_MIN_US = 1220        # ~65 deg (-25 deg from straight)
-FOOT_MAX_US = 1780        # ~115 deg (+25 deg from straight; 50-deg total swing)
-FOOT_STEP_US = 28         # ~2.5 deg per micro-step for smooth gliding motion
-FOOT_STEP_SECONDS = 0.04  # 40 ms per micro-step (~1.75 s smooth 50-deg cycle)
-FOOT_SETTLE_SECONDS = 0.15  # Hold briefly at 1500 us straight before disabling
+# Physically calibrated foot positions (Orange Pi One + SG90 mirrored hip mounts):
+#   Ch 2 (Right foot): 900 us = straight, +550 us -> 1450 us (~50 deg forward)
+#   Ch 3 (Left foot) : 1150 us = straight, -550 us -> 600 us (~50 deg forward)
+FOOT_STRAIGHT_US = {2: 900, 3: 1150}
+FOOT_FORWARD_US = {2: 1450, 3: 600}
+FOOT_STEP_US = 25          # ~2.25 deg per micro-step for smooth gliding motion
+FOOT_STEP_SECONDS = 0.035  # 35 ms per micro-step (~1.8 s smooth forward-and-back stride)
+FOOT_PEAK_SECONDS = 0.10   # Brief hold at forward stride peak
+FOOT_SETTLE_SECONDS = 0.15 # Hold briefly at calibrated straight position before disabling
 FOOT_CHANNELS = (2, 3)
 
 
 def _smooth_foot_steps(channel):
-    """Build a smooth 50-degree centered ramp returning to straight (1500 -> 1780 -> 1220 -> 1500 us)."""
-    pulses = (
-        list(range(FOOT_CENTER_US, FOOT_MAX_US + 1, FOOT_STEP_US))
-        + list(range(FOOT_MAX_US - FOOT_STEP_US, FOOT_MIN_US - 1, -FOOT_STEP_US))
-        + list(range(FOOT_MIN_US + FOOT_STEP_US, FOOT_CENTER_US + 1, FOOT_STEP_US))
-    )
-    steps = [(channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in pulses[:-1]]
-    steps.append((channel, pulses[-1], FOOT_SETTLE_SECONDS))
+    """Build a smooth 50-degree forward stride (straight -> forward -> straight)."""
+    straight = FOOT_STRAIGHT_US[channel]
+    forward = FOOT_FORWARD_US[channel]
+    step = FOOT_STEP_US if forward >= straight else -FOOT_STEP_US
+    outbound = list(range(straight, forward + (1 if step > 0 else -1), step))
+    if outbound[-1] != forward:
+        outbound.append(forward)
+    inbound = list(reversed(outbound[:-1]))
+    steps = [(channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in outbound[:-1]]
+    steps.append((channel, outbound[-1], FOOT_PEAK_SECONDS))
+    steps.extend((channel, pulse_us, FOOT_STEP_SECONDS) for pulse_us in inbound[:-1])
+    steps.append((channel, inbound[-1], FOOT_SETTLE_SECONDS))
     return tuple(steps)
 
 
@@ -138,22 +145,25 @@ class BenchMotion:
         self._active_pulse = None
 
     def _return_active_foot_straight(self):
-        """Smoothly glide an active foot servo back to default straight (1500 us) before disabling."""
+        """Smoothly glide an active foot servo back to its calibrated straight position before disabling."""
         ch = self._active_channel
         current = self._active_pulse
-        if ch not in FOOT_CHANNELS or current is None or current == FOOT_CENTER_US:
+        if ch not in FOOT_CHANNELS or current is None:
             return
-        step = FOOT_STEP_US if current < FOOT_CENTER_US else -FOOT_STEP_US
+        target = FOOT_STRAIGHT_US[ch]
+        if current == target:
+            return
+        step = FOOT_STEP_US if current < target else -FOOT_STEP_US
         pos = current
-        while pos != FOOT_CENTER_US:
+        while pos != target:
             next_pos = pos + step
-            if (step > 0 and next_pos >= FOOT_CENTER_US) or (step < 0 and next_pos <= FOOT_CENTER_US):
-                pos = FOOT_CENTER_US
+            if (step > 0 and next_pos >= target) or (step < 0 and next_pos <= target):
+                pos = target
             else:
                 pos = next_pos
             self.controller.pulse(ch, pos)
-            self.sleep(FOOT_SETTLE_SECONDS if pos == FOOT_CENTER_US else FOOT_STEP_SECONDS)
-        self._active_pulse = FOOT_CENTER_US
+            self.sleep(FOOT_SETTLE_SECONDS if pos == target else FOOT_STEP_SECONDS)
+        self._active_pulse = target
 
     @property
     def active(self):
